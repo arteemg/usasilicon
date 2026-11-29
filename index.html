@@ -147,10 +147,11 @@ body{margin:0;background:var(--bg);-webkit-font-smoothing:antialiased}
    phone is tall), so the diagram fills the long side and nothing scrolls sideways. Scrolling happens inside #rot. */
 .turn{display:none}
 @media (orientation:portrait) and (max-width:700px){
-  /* "Turn your phone": upright on the screen (it is outside the turned page), shown for a few seconds or until the first touch */
-  .turn{display:flex;position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:10;align-items:center;gap:12px;padding:11px 18px 11px 16px;border-radius:999px;background:#fff;color:#000;font:600 14.5px/1 var(--font-ui);white-space:nowrap;box-shadow:0 8px 28px rgba(0,0,0,.7);transition:opacity .45s ease}
-  .turn.off{opacity:0;pointer-events:none}
-  .turn i{flex:none;width:13px;height:22px;border:2px solid #000;border-radius:3.5px;animation:turnphone 2.2s ease-in-out infinite}
+  /* "Turn your phone": upright in the middle of the screen (it is outside the turned page), shown for 2 seconds, then fades out.
+     It never takes touches, so the page underneath stays usable while it is up. */
+  .turn{display:flex;position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:10;flex-direction:column;align-items:center;gap:16px;padding:24px 28px 20px;border-radius:20px;background:#fff;color:#000;font:600 17px/1 var(--font-ui);white-space:nowrap;box-shadow:0 12px 40px rgba(0,0,0,.7);pointer-events:none;transition:opacity .35s ease;animation:turnin .3s ease-out}
+  .turn.off{opacity:0}
+  .turn i{flex:none;width:24px;height:42px;border:3px solid #000;border-radius:6px;animation:turnphone 1.5s ease-in-out .2s both}
   html,body{height:100%;overflow:hidden}
   #rot{position:fixed;top:0;left:100vw;width:100vh;width:100dvh;height:100vw;transform-origin:0 0;transform:rotate(90deg);overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
   .wrap{padding:10px 14px 24px;overflow-x:visible}
@@ -165,7 +166,8 @@ body{margin:0;background:var(--bg);-webkit-font-smoothing:antialiased}
   .info dd{margin:0}
 }
 @keyframes turnphone{0%,20%{transform:rotate(0)}60%,100%{transform:rotate(-90deg)}}
-@media (prefers-reduced-motion:reduce){.turn i{animation:none;transform:rotate(-45deg)}.turn{transition:none}}
+@keyframes turnin{from{opacity:0;transform:translate(-50%,-50%) scale(.85)}}
+@media (prefers-reduced-motion:reduce){.turn i{animation:none;transform:rotate(-45deg)}.turn{transition:none;animation:none}}
 /* Phone held sideways: fit the width instead of scrolling across */
 @media (orientation:landscape) and (max-width:950px){.stage,.flow svg{min-width:0}.wrap{padding:10px 14px 24px}.hint{margin-bottom:4px;font-size:13px}.cue{padding:7px 16px;font-size:13px}}
 </style>
@@ -451,11 +453,9 @@ body{margin:0;background:var(--bg);-webkit-font-smoothing:antialiased}
   }
   window.addEventListener('load',placeFlags);
   if(window.ResizeObserver) new ResizeObserver(placeFlags).observe(svg);
-  /* the "Turn your phone" hint steps away after 7 seconds, or at the first touch or scroll */
-  var turn=$('turn'), turnOff=function(){turn.classList.add('off');};
-  setTimeout(turnOff,7000);
-  document.addEventListener('pointerdown',turnOff,{once:true,passive:true});
-  $('rot').addEventListener('scroll',turnOff,{once:true,passive:true});
+  /* the "Turn your phone" hint shows for 2 seconds, then fades out */
+  var turn=$('turn');
+  setTimeout(function(){turn.classList.add('off');},2000);
   if(motion) resume(); else {root.classList.add('static'); totals(ALLARCS);}
 })();
 </script>
