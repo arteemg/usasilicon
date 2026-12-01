@@ -1,0 +1,13 @@
+{
+  "name": "usasilicon-leaderboard",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Shared leaderboard for the usasilicon map competition",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

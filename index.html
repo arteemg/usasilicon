@@ -111,7 +111,8 @@ body{margin:0;background:var(--bg);-webkit-font-smoothing:antialiased}
 .flow.focus .sbox:not(.on),.flow.focus .sstep:not(.on),.flow.focus .sarr:not(.on){opacity:.24}
 .flow.focus .node:not(.on){opacity:.3}
 .info:focus{outline:none}
-.hint{position:sticky;left:0;width:min(100%,calc(100vw - 32px));margin:0 0 8px;text-align:center;font:600 15px/1.2 var(--font-ui);color:#fff}      /* invitation above the schema; steps aside while something is selected */
+.gtop{position:sticky;left:0;width:min(100%,calc(100vw - 32px));margin:0 0 8px;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px}      /* one line above the schema: the invitation in the middle, the competition buttons at its right end */
+.hint{grid-column:2;text-align:center;font:600 15px/1.2 var(--font-ui);color:#fff}      /* invitation above the schema; steps aside while something is selected */
 .hint span{display:inline-block;animation:hintpulse 1.5s ease-in-out infinite}
 .flow .hint svg{display:block;width:11px;min-width:0;height:14px;margin:4px auto 0;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}      /* small down arrow; sized here because .flow svg is the big diagram */
 .flow.focus .hint{visibility:hidden}
@@ -143,6 +144,97 @@ body{margin:0;background:var(--bg);-webkit-font-smoothing:antialiased}
 .info dl{margin:0 0 4px}
 @media (max-width:560px){.info li,.info li.go{grid-template-columns:1fr auto;gap:2px 12px}.info li .dd{grid-column:1/-1}}
 @media (prefers-reduced-motion:reduce){.flow .fan{transition:none}.flow .sbox,.flow .sstep,.flow .sarr{transition:none}.flow.all .sret,.flow .sstep.on .sret{animation:none}}
+/* Competition: the map as a three-round game. Its two buttons sit at the right end of the "Click any box" line; while a
+   game is on, a bar stays at the top of the screen with the round, the score and the chips still to be placed. */
+.gbar{grid-column:3;justify-self:end;display:flex;gap:8px}
+.gbtn,.gx{border-radius:999px;border:1.5px solid #fff;background:transparent;color:#fff;font:600 14px/1.15 var(--font-ui);white-space:nowrap;cursor:pointer;transition:background .2s,color .2s}
+.gbtn{padding:8px 18px}
+.gbtn.go{background:#fff;color:#000}
+.gbtn.go:hover{background:#e9e9e9}
+.gx{padding:4px 12px;font-size:12.5px;border-width:1px}
+.gbtn:hover,.gx:hover{background:#fff;color:#000}
+.gbtn:focus-visible,.gx:focus-visible,.gchip:focus-visible,.gnext:focus-visible{outline:2px solid #fff;outline-offset:3px}
+.ghud{position:sticky;top:0;z-index:5;padding:10px 16px;background:#000;border-bottom:1px solid rgba(255,255,255,.25);color:#fff;font:14px/1.35 var(--font-ui);user-select:none;-webkit-user-select:none}
+.ghud[hidden]{display:none}
+.ghud>div{max-width:1178px;margin:0 auto}
+.ghead{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px}
+.ghead b{font-size:15px;font-weight:600}
+.gstat{margin-left:auto;color:var(--soft);font-variant-numeric:tabular-nums}
+.gask{margin:4px 0 0;color:var(--soft);font-size:13px}
+.gtray{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:8px 0 0}
+.gtray:empty{display:none}
+.gchip{padding:6px 11px;border-radius:999px;border:1px solid rgba(255,255,255,.55);background:#000;color:#fff;font:600 13px/1 var(--font-ui);white-space:nowrap;cursor:grab;touch-action:none}
+.gchip:hover{border-color:#fff}
+.gchip[aria-pressed=true]{background:#fff;color:#000;border-color:#fff}
+.gchip.lift{opacity:.3}
+.gchip.bad{border-color:var(--ret);color:var(--ret);animation:gno .4s}
+.gmore,.gmsg{color:var(--soft);font-size:12.5px}
+.gmsg{color:#fff;font-size:14px;font-weight:600}
+.gnext{padding:7px 16px;border-radius:999px;border:0;background:#fff;color:#000;font:600 13.5px/1.15 var(--font-ui);cursor:pointer}
+.gnext:hover{background:#e9e9e9}
+/* the chip being dragged: it rides just above the pointer so a finger does not cover it */
+.gghost{position:fixed;z-index:30;pointer-events:none;transform:translate(-50%,-150%);padding:6px 11px;border-radius:999px;background:#fff;color:#000;font:600 13px/1 var(--font-ui);white-space:nowrap;box-shadow:0 6px 20px rgba(0,0,0,.6)}
+.gghost.rot{transform:translate(-50%,-50%) rotate(90deg) translate(0,-100%)}
+@keyframes gno{20%{transform:translateX(-5px)}40%{transform:translateX(5px)}60%{transform:translateX(-3px)}80%{transform:translateX(3px)}}
+@keyframes gfade{0%,55%{opacity:1}100%{opacity:0}}
+#root.game .gtop{display:none}
+#root.game svg{user-select:none;-webkit-user-select:none}
+#root.game .arc:not(.on){opacity:0}                      /* arrows stay off the map until round 3 puts them back */
+#root.game .arc.gdone{opacity:.16}
+#root.game .hit,#root.game #strip{pointer-events:none}
+#root.g3 .node{touch-action:none}                        /* arrows are drawn from the points, so a finger there must not scroll */
+#root.game .node.minor text{opacity:1}                   /* every point shows its numbers: they are the clues */
+#root.game .node .th,#root.game .node .flag{visibility:hidden}
+#root.game .node.gnamed .th,#root.game .node.gnamed .flag{visibility:visible}
+#root.game .node.minor.gnamed .flag{opacity:1}
+#root.g1 .node .ts{visibility:hidden}
+#root.game .node.gt .halo{fill:rgba(255,255,255,.14);stroke:#fff;stroke-width:1.5}      /* the point a drag would land on */
+#root.g3 .sbox:not(.on),#root.g3 .sstep:not(.on),#root.g3 .sarr:not(.on){opacity:.24}
+.flow .gq{fill:rgba(255,255,255,.6)}
+.flow .gline{fill:none;stroke:#fff;stroke-width:1.8;pointer-events:none}
+.flow .gline.bad{stroke:var(--ret);animation:gfade .5s forwards}
+@media (max-height:520px),(orientation:portrait) and (max-width:700px){
+  .ghud{padding:6px 14px}
+  .ghead b{font-size:13.5px}
+  .gstat{font-size:12.5px}
+  .gask{margin-top:2px;font-size:12px}
+  .gtray{margin-top:5px;gap:5px}
+  .gchip{padding:5px 9px;font-size:12px}
+  dialog.gdlg{padding:14px 18px}
+  dialog.gdlg:not(.rot){max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px)}
+  dialog.gdlg p{margin-bottom:10px}
+  #gform{margin-top:12px}      /* near the top of the screen, clear of the phone's keyboard */
+}
+@media (prefers-reduced-motion:reduce){.gchip.bad{animation:none}}
+/* The sign-up form and the leaderboard are dialogs on top of the page. The form always stands upright, the way the
+   phone's keyboard does; the leaderboard is turned with the page on a phone held upright (.rot). */
+.gdlg{width:min(420px,calc(100vw - 32px));max-height:calc(100vh - 32px);max-height:calc(100dvh - 32px);padding:20px 22px 18px;border:1px solid rgba(255,255,255,.55);border-radius:14px;background:#000;color:#fff;font:14px/1.45 var(--font-ui);overflow:auto}
+.gdlg::backdrop{background:rgba(0,0,0,.74)}
+.gdlg.rot{inset:50% auto auto 50%;margin:0;transform:translate(-50%,-50%) rotate(90deg);width:min(480px,calc(100vh - 32px));max-width:none;max-height:calc(100vw - 32px)}
+.gdlg h2{margin:0 0 4px;font-size:18px;font-weight:600}
+.gdlg p{margin:0 0 14px;color:var(--soft);font-size:13px}
+.gdlg label{display:block;margin:0 0 5px;font-size:13px;font-weight:600}
+.gdlg label i{font-style:normal;font-weight:400;color:var(--soft)}
+.gdlg input{display:block;width:100%;margin:0 0 12px;padding:9px 11px;border-radius:8px;border:1px solid rgba(255,255,255,.55);background:#000;color:#fff;font:16px/1.2 var(--font-ui)}      /* 16px keeps phones from zooming in on the field */
+.gdlg input::placeholder{color:rgba(255,255,255,.45)}
+.gdlg input:focus{outline:2px solid #fff;outline-offset:1px}
+.gdlg input[aria-invalid=true]{border-color:var(--ret)}
+.gdlg .gerr{min-height:1.45em;margin:0 0 10px;color:var(--ret)}
+.gact{display:flex;justify-content:flex-end;gap:8px}
+.gtab{width:100%;margin:0 0 14px;border-collapse:collapse;font-size:13.5px;font-variant-numeric:tabular-nums}
+.gtab[hidden]{display:none}
+.gtab th{padding:0 0 5px;text-align:left;font-size:11.5px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--soft)}
+.gtab td{padding:7px 0;border-top:1px solid rgba(255,255,255,.14);vertical-align:baseline}
+.gtab th:first-child,.gtab td:first-child{width:38px;padding-left:8px;color:var(--soft)}
+.gtab th:last-child,.gtab td:last-child{padding-right:8px}
+.gtab th:nth-child(n+3),.gtab td:nth-child(n+3){padding-left:14px;text-align:right;white-space:nowrap}
+.gtab td:nth-child(2){font-weight:600;overflow-wrap:anywhere}
+.gtab td:nth-child(3){font-weight:600}
+.gtab td:nth-child(4){color:var(--soft)}
+.gtab a{margin-left:7px;font-weight:400;color:var(--soft);text-decoration:none}
+.gtab a:hover,.gtab a:focus-visible{color:#fff;text-decoration:underline}
+.gtab tr.me td{background:rgba(255,255,255,.1)}
+.gtab tr.me td:first-child{color:#fff}
 /* Phone held upright: the whole page is turned 90 degrees clockwise and laid out as a landscape screen (as wide as the
    phone is tall), so the diagram fills the long side and nothing scrolls sideways. Scrolling happens inside #rot. */
 .turn{display:none}
@@ -156,8 +248,11 @@ body{margin:0;background:var(--bg);-webkit-font-smoothing:antialiased}
   #rot{position:fixed;top:0;left:100vw;width:100vh;width:100dvh;height:100vw;transform-origin:0 0;transform:rotate(90deg);overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
   .wrap{padding:10px 14px 24px;overflow-x:visible}
   .stage,.flow svg{min-width:0}
-  .hint,.cuebar>div{width:100%}
-  .hint{margin-bottom:4px;font-size:13px}
+  .gtop,.cuebar>div{width:100%}
+  .gtop{margin-bottom:4px}
+  .hint{font-size:13px}
+  .gbar{gap:6px}
+  .gbtn{padding:6px 13px;font-size:13px}
   .cue{padding:7px 16px;font-size:13px}
   .info{max-width:none}
   .info li,.info li.go{grid-template-columns:74px 1fr auto;gap:14px}
@@ -169,13 +264,21 @@ body{margin:0;background:var(--bg);-webkit-font-smoothing:antialiased}
 @keyframes turnin{from{opacity:0;transform:translate(-50%,-50%) scale(.85)}}
 @media (prefers-reduced-motion:reduce){.turn i{animation:none;transform:rotate(-45deg)}.turn{transition:none;animation:none}}
 /* Phone held sideways: fit the width instead of scrolling across */
-@media (orientation:landscape) and (max-width:950px){.stage,.flow svg{min-width:0}.wrap{padding:10px 14px 24px}.hint{margin-bottom:4px;font-size:13px}.cue{padding:7px 16px;font-size:13px}}
+@media (orientation:landscape) and (max-width:950px){.stage,.flow svg{min-width:0}.wrap{padding:10px 14px 24px}.gtop{margin-bottom:4px}.hint{font-size:13px}.gbar{gap:6px}.gbtn{padding:6px 13px;font-size:13px}.cue{padding:7px 16px;font-size:13px}}
 </style>
 </head>
 <body>
 <div id="rot">
+<div id="ghud" class="ghud" hidden><div>
+<div class="ghead"><b id="gtitle"></b><span id="gstat" class="gstat"></span><button id="gexit" class="gx" type="button">Exit</button></div>
+<p id="gask" class="gask" aria-live="polite"></p>
+<div id="gtray" class="gtray"></div>
+</div></div>
 <div class="wrap flow" id="root">
+<div class="gtop">
 <div class="hint"><span>Click any box<svg viewBox="0 0 12 15" width="11" height="14" aria-hidden="true"><path d="M6 1v12M1.500 8.500L6 13l4.500-4.500"/></svg></span></div>
+<div class="gbar"><button id="gboard" class="gbtn" type="button">Leaderboard</button><button id="genter" class="gbtn go" type="button">Enter competition</button></div>
+</div>
 <div class="stage">
 <svg id="map" viewBox="0 0 1210 925" role="img" aria-labelledby="mt md">
 <title id="mt">GPU financing: the flow and the map together</title>
@@ -226,6 +329,24 @@ body{margin:0;background:var(--bg);-webkit-font-smoothing:antialiased}
 </div>
 </div>
 <div id="turn" class="turn" role="status"><i aria-hidden="true"></i><span>Turn your phone</span></div>
+<dialog id="gform" class="gdlg" aria-labelledby="gformh">
+<form id="gformf" novalidate>
+<h2 id="gformh">Enter the competition</h2>
+<p>Three rounds on the map: name the places, place the companies, draw the arrows. Your name, X handle and score are shown publicly on the leaderboard.</p>
+<label for="gname">Name</label>
+<input id="gname" type="text" maxlength="24" autocomplete="nickname" enterkeyhint="go" aria-describedby="gerr">
+<label for="gx">X handle <i>(optional)</i></label>
+<input id="gx" type="text" maxlength="80" placeholder="@handle" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="go" aria-describedby="gerr">
+<p id="gerr" class="gerr" role="alert"></p>
+<div class="gact"><button id="gcancel" class="gbtn" type="button">Cancel</button><button class="gbtn go" type="submit">Start</button></div>
+</form>
+</dialog>
+<dialog id="glb" class="gdlg" aria-labelledby="glbh">
+<h2 id="glbh">Leaderboard</h2>
+<p id="glbn" aria-live="polite"></p>
+<table id="glbt" class="gtab"><thead><tr><th scope="col">#</th><th scope="col">Player</th><th scope="col">Score</th><th scope="col">Time</th></tr></thead><tbody id="glbb"></tbody></table>
+<div class="gact"><button id="glbx" class="gbtn go" type="button" autofocus>Close</button></div>
+</dialog>
 <script>
 (function(){
   var NS='http://www.w3.org/2000/svg', $=function(id){return document.getElementById(id);};
@@ -409,9 +530,10 @@ body{margin:0;background:var(--bg);-webkit-font-smoothing:antialiased}
     if((g=tg.closest('.hit'))) return ['arc',g.getAttribute('data-a')];
     return null;
   }
-  svg.addEventListener('click',function(ev){var h=hitOf(ev.target); if(h) pick(h[0],h[1]); else if(sel) resume();});
-  svg.addEventListener('keydown',function(ev){var h=hitOf(ev.target); if(h&&(ev.key==='Enter'||ev.key===' ')){ev.preventDefault(); pick(h[0],h[1]);}});
-  document.addEventListener('keydown',function(ev){if(ev.key==='Escape'&&sel) resume();});
+  /* while a competition is on, the map belongs to the game (see below) and nothing opens */
+  svg.addEventListener('click',function(ev){if(G.on){gclick(ev); return;} var h=hitOf(ev.target); if(h) pick(h[0],h[1]); else if(sel) resume();});
+  svg.addEventListener('keydown',function(ev){if(G.on){gkey(ev); return;} var h=hitOf(ev.target); if(h&&(ev.key==='Enter'||ev.key===' ')){ev.preventDefault(); pick(h[0],h[1]);}});
+  document.addEventListener('keydown',function(ev){if(ev.key==='Escape'&&sel&&!document.querySelector('dialog[open]')) resume();});      /* with a dialog open, Escape closes only the dialog */
   /* a small state flag beside each place name, on the side away from the pin. The images come from flagcdn.com;
      a flag that cannot load is simply left out. */
   var FLAG={"sea": ["wa", "Washington"], "bay": ["ca", "California"], "npb": ["ca", "California"], "hou": ["tx", "Texas"], "dsm": ["ia", "Iowa"], "nyc": ["ny", "New York"], "nva": ["va", "Virginia"], "mem": ["tn", "Tennessee"], "ric": ["la", "Louisiana"], "abi": ["tx", "Texas"], "ncl": ["in", "Indiana"], "mtp": ["wi", "Wisconsin"], "ell": ["nd", "North Dakota"]}, FH=13;
@@ -453,6 +575,358 @@ body{margin:0;background:var(--bg);-webkit-font-smoothing:antialiased}
   }
   window.addEventListener('load',placeFlags);
   if(window.ResizeObserver) new ResizeObserver(placeFlags).observe(svg);
+  /* ---- Competition ----
+     The map as a three-round game. Every point keeps its numbers and loses its name, so the player works out what it is:
+     round 1 puts the place names back, round 2 the companies, round 3 the arrows, one step of the flow at a time.
+     A right answer scores 10 and a wrong one costs 3. Chips can be dragged, or tapped and then placed with a second tap;
+     arrows can be dragged, or made by tapping the start and then the end. So it works with a mouse, a finger or the keyboard. */
+  var PLACES=Object.keys(INFO), mapg=$('mapg'), hud=$('ghud'), tray=$('gtray'), G={on:false}, PIN={};
+  var ASK={'s-in':'Where does private credit and equity go?','s-loan':'Where do loans and leases go?','s-capex':'Where does capex go?','s-rent':'Where does rented compute go?','sr-comp':'Where do compute bills go?','sr-debt':'Where does debt service go?','sr-coup':'Where do coupons go?'};
+  var COMPACT='(max-height:520px),(orientation:portrait) and (max-width:700px)';
+  PLACES.forEach(function(n){var h=$('n-'+n).querySelector('.halo'); PIN[n]=[+h.getAttribute('cx'),+h.getAttribute('cy')];});
+  /* Where things are on screen. Everything is measured from the pins' own screen boxes, so it also holds in the
+     turned-phone layout, where the page is rotated a quarter turn. */
+  function scr(n){var r=$('n-'+n).querySelector('.shape').getBoundingClientRect(); return [r.left+r.width/2,r.top+r.height/2];}
+  function gview(){      /* screen-to-map transform, from two pins that sit far apart */
+    var s=scr('sea'), s2=scr('hou'), m=PIN.sea, m2=PIN.hou, ax=s2[0]-s[0], ay=s2[1]-s[1], bx=m2[0]-m[0], by=m2[1]-m[1], q=ax*ax+ay*ay||1;
+    return {s:s,m:m,re:(bx*ax+by*ay)/q,im:(by*ax-bx*ay)/q,k:Math.sqrt(q/(bx*bx+by*by))};
+  }
+  function toMap(x,y){var v=gview(), px=x-v.s[0], py=y-v.s[1]; return [v.m[0]+px*v.re-py*v.im,v.m[1]+px*v.im+py*v.re];}
+  /* the point under a pointer: inside its label block or close to its pin; when several qualify, the nearest pin wins */
+  function nodeAt(x,y){
+    var lim=Math.max(28,46*gview().k), best=null, bd=1e9;
+    PLACES.forEach(function(n){
+      var p=scr(n), d=Math.sqrt((p[0]-x)*(p[0]-x)+(p[1]-y)*(p[1]-y)), r=$('n-'+n).getBoundingClientRect();
+      if((d<lim||(x>=r.left&&x<=r.right&&y>=r.top&&y<=r.bottom))&&d<bd){bd=d; best=n;}
+    });
+    return best;
+  }
+  function turned(){return getComputedStyle($('rot')).position==='fixed';}
+  function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)), t=a[i]; a[i]=a[j]; a[j]=t;} return a;}
+  function mmss(ms){var s=Math.floor(ms/1000); return Math.floor(s/60)+':'+(s%60<10?'0':'')+s%60;}
+  function clock(){return G.t+(G.t0===null?0:performance.now()-G.t0);}
+  function pause(){if(G.t0!==null){G.t+=performance.now()-G.t0; G.t0=null;}}
+  function say(title,ask){$('gtitle').textContent=title; $('gask').textContent=ask;}
+  function stat(){
+    var a=[];
+    if(!G.over){
+      if(G.round===3) a.push('Step '+(Math.min(G.si,G.steps.length-1)+1)+' of '+G.steps.length);
+      a.push((G.total-G.left)+' of '+G.total+' '+G.unit);
+    }
+    a.push('Score '+G.score,mmss(clock()));
+    $('gstat').textContent=a.join(' \u00b7 ');
+  }
+  /* the tray holds the chips still to place; on a small screen it shows a few at a time and tops itself up */
+  function deal(list){G.queue=shuffle(list.slice()); G.total=G.left=list.length; G.max+=10*list.length; tray.textContent=''; fill();}
+  function fill(){
+    var more=tray.querySelector('.gmore'); if(more) tray.removeChild(more);
+    while(G.queue.length&&tray.querySelectorAll('.gchip').length<G.cap){
+      var c=el('button',G.queue.shift(),'gchip'); c.type='button'; c.setAttribute('aria-pressed','false'); tray.appendChild(c);
+    }
+    if(G.queue.length) tray.appendChild(el('span','+'+G.queue.length+' more','gmore'));
+  }
+  function setPick(c){if(G.pick) G.pick.setAttribute('aria-pressed','false'); G.pick=c||null; if(c) c.setAttribute('aria-pressed','true');}
+  function mark(n){if(G.mark===n) return; if(G.mark) $('n-'+G.mark).classList.remove('gt'); G.mark=n||null; if(n) $('n-'+n).classList.add('gt');}
+  function gsrc(n){if(G.src) $('n-'+G.src).classList.remove('sel'); G.src=n||null; if(n) $('n-'+n).classList.add('sel');}
+  function good(n){
+    G.right++; G.left--; tally();
+    if(!motion) return;
+    var c=document.createElementNS(NS,'circle'); c.setAttribute('class','ring'); c.setAttribute('cx',PIN[n][0]); c.setAttribute('cy',PIN[n][1]); c.setAttribute('r',22);
+    mapg.appendChild(c); setTimeout(function(){if(c.parentNode) c.parentNode.removeChild(c);},600);
+  }
+  function bad(){G.miss++; tally();}
+  /* the score is worked out from the two counts, so a miss made while the score is still 0 is paid for later */
+  function tally(){G.score=Math.max(0,10*G.right-3*G.miss); stat();}
+  /* round 2: each company line is split into one piece per company; a piece reads "?" until its company is placed */
+  function coSplit(){
+    G.slots={};
+    PLACES.forEach(function(n){
+      var lines=$('n-'+n).querySelectorAll('.ts'), list=G.slots[n]=[];
+      for(var i=0;i<lines.length;i++) (function(ln){
+        var raw=ln.textContent; ln.setAttribute('data-raw',raw); ln.textContent='';
+        raw.split(', ').forEach(function(part,j,all){
+          var name=part.replace(/,$/,''), sep=j<all.length-1?', ':part.length>name.length?',':'', t=document.createElementNS(NS,'tspan');
+          t.setAttribute('class','gq'); t.textContent='?'+sep; ln.appendChild(t); list.push({name:name,sep:sep,t:t,done:false});
+        });
+      })(lines[i]);
+    });
+  }
+  function coJoin(){each('.ts[data-raw]',function(t){t.textContent=t.getAttribute('data-raw'); t.removeAttribute('data-raw');}); G.slots={};}
+  function tryChip(c,n){
+    var v=c.textContent, g=$('n-'+n), ok=false;
+    if(G.round===1){if(NAME[n]===v&&!g.classList.contains('gnamed')){ok=true; g.classList.add('gnamed'); g.setAttribute('aria-label',v);}}
+    else {
+      var s=(G.slots[n]||[]).filter(function(s){return !s.done&&s.name===v;})[0];
+      if(s){ok=true; s.done=true; s.t.textContent=s.name+s.sep; s.t.removeAttribute('class');}
+    }
+    if(G.pick===c) setPick(null);
+    if(!ok){bad(); c.classList.add('bad'); setTimeout(function(){c.classList.remove('bad');},450); return;}
+    tray.removeChild(c); fill(); good(n);
+    if(!G.left) roundDone();
+  }
+  /* round 3: a straight guide line from one pin towards a point; with end set, it stops short so the arrowhead meets the pin */
+  function line(a,p,end,ln){
+    var A=PIN[a], dx=p[0]-A[0], dy=p[1]-A[1], L=Math.sqrt(dx*dx+dy*dy)||1, s=Math.min(10,L/2), e=end?Math.max(s,L-17):L;
+    if(!ln){ln=document.createElementNS(NS,'line'); ln.setAttribute('class','gline'); ln.setAttribute('marker-end','url(#m-fan)'); mapg.appendChild(ln);}
+    ln.setAttribute('x1',A[0]+dx/L*s); ln.setAttribute('y1',A[1]+dy/L*s); ln.setAttribute('x2',A[0]+dx/L*e); ln.setAttribute('y2',A[1]+dy/L*e);
+    return ln;
+  }
+  function tryArrow(a,b){
+    var k=G.need[a+'>'+b];
+    if(!k){
+      bad(); var ln=line(a,PIN[b],true); ln.setAttribute('class','gline bad'); ln.setAttribute('marker-end','url(#m-fan2)');
+      setTimeout(function(){if(ln.parentNode) ln.parentNode.removeChild(ln);},520); return;
+    }
+    delete G.need[a+'>'+b]; $(k).classList.add('on'); good(b);
+    if(!G.left) stepDone();
+  }
+  function tap(n){if(G.src&&G.src!==n){var a=G.src; gsrc(null); tryArrow(a,n);} else gsrc(G.src===n?null:n);}
+  /* one step of the flow: the strip lights that step, and the numbers at the places switch to that step alone */
+  function stepStart(){
+    var id=G.steps[G.si], s=STEP[id];
+    G.wait=false; G.need={}; s.arcs.forEach(function(k){G.need[E[k][0]+'>'+E[k][1]]=k;}); G.total=G.left=s.arcs.length;
+    each('#strip .on',function(x){x.classList.remove('on');});
+    $(id).classList.add('on'); s.se.forEach(function(k){seOn(k); SE[k].concat(SEX[k]||[]).forEach(function(b){$(b).classList.add('on');});});
+    totals(s.arcs);
+    say('Round 3 of 3 \u00b7 Draw the arrows',(ASK[id]||'Where does '+s.n.toLowerCase()+' go?')+' Drag from the place it leaves to the place it reaches, or tap one and then the other. The numbers now show this step only.');
+    stat();
+  }
+  function stepDone(){
+    var me=G, arcs=STEP[G.steps[G.si]].arcs; G.wait=true; gsrc(null);
+    if(G.si+1>=G.steps.length){roundDone(); return;}
+    setTimeout(function(){
+      if(G!==me) return;
+      arcs.forEach(function(k){$(k).classList.remove('on'); $(k).classList.add('gdone');});
+      G.si++; stepStart();
+    },motion?900:300);
+  }
+  function round(r){
+    G.round=r; G.wait=false; root.classList.remove('g1','g2','g3'); root.classList.add('g'+r); tray.textContent='';
+    if(r===1){
+      G.unit='names'; deal(PLACES.map(function(n){return NAME[n];}));
+      say('Round 1 of 3 \u00b7 Name the places','Drag each name onto its point, or tap a name and then a point. The numbers are your clues.');
+    } else if(r===2){
+      G.unit='companies'; coSplit(); var all=[]; PLACES.forEach(function(n){G.slots[n].forEach(function(s){all.push(s.name);});}); deal(all);
+      say('Round 2 of 3 \u00b7 Place the companies','Drag each company onto the place where it sits, or tap it and then the place. Every ? is one that is still missing.');
+    } else {
+      G.unit='arrows'; coJoin(); G.steps=Object.keys(STEP).filter(function(k){return STEP[k].arcs.length;}); G.si=0;
+      G.steps.forEach(function(k){G.max+=10*STEP[k].arcs.length;}); stepStart();
+    }
+    G.t0=performance.now(); stat();
+  }
+  function roundDone(){
+    pause(); G.wait=true; setPick(null); stat();
+    if(G.round===3){finish(); return;}
+    tray.textContent=''; tray.appendChild(el('span','Round '+G.round+' complete.','gmsg'));
+    var b=el('button','Next round','gnext'); b.type='button'; b.addEventListener('click',function(){round(G.round+1);}); tray.appendChild(b); b.focus({preventScroll:true});
+  }
+  function finish(){
+    G.over=true; root.classList.remove('g3');
+    ALLARCS.forEach(function(k){$(k).classList.remove('gdone'); $(k).classList.add('on');}); totals(ALLARCS);
+    var me=G, e=P?{n:P.n,x:P.x,s:G.score,t:Math.round(G.t),k:G.miss,d:Date.now()}:null,
+        text=(P?P.n+', you':'You')+' scored '+G.score+' of '+G.max+' in '+mmss(G.t)+', with '+G.miss+(G.miss===1?' miss.':' misses.');
+    say('Competition finished',text+(e?' Sending your score to the leaderboard\u2026':''));
+    if(e){
+      keep(e);
+      post(e,function(r){
+        if(G!==me) return;      /* the player has already moved on */
+        say('Competition finished',text+(r.sent?(r.best?' That is number '+r.rank:' Your best is still '+r.top+', number '+r.rank)+' of '+r.total+' on the leaderboard.':
+          r.refused?' The leaderboard did not accept this score.':' The leaderboard could not be reached; your score is saved on this device and will be sent next time.'));
+      });
+    }
+    var b=el('button','Play again','gnext'), b2=el('button','Leaderboard','gx'); b.type=b2.type='button';
+    b.addEventListener('click',enter); b2.addEventListener('click',openBoard); tray.textContent=''; tray.appendChild(b); tray.appendChild(b2);
+    $('gexit').textContent='Back to the map'; stat();
+  }
+  /* ---- Player and leaderboard ----
+     "Enter competition" first asks for a name and, if the player likes, an X handle. A finished game is sent to the
+     shared leaderboard (the small service in leaderboard/server.js, running on Railway), which keeps each player's best
+     result: highest score first, fastest time between equal scores. The player and their games are also kept in this
+     browser's own storage (localStorage): it remembers who is playing, holds a score that could not be sent until it
+     can be, and stands in for the board when the service cannot be reached. */
+  var API='https://leaderboard-production-7c03f1dd.up.railway.app';
+  var P=null, form=$('gform'), lb=$('glb'), MEM={}, HANDLE=/^[A-Za-z0-9_]{1,15}$/, asked=0;
+  function load(k){try{var s=localStorage.getItem('usasilicon.'+k); if(s) return JSON.parse(s);}catch(e){} return MEM[k]||null;}
+  function save(k,v){MEM[k]=v; try{localStorage.setItem('usasilicon.'+k,JSON.stringify(v));}catch(e){}}      /* storage can be blocked; then it lasts until the page is closed */
+  function player(){var p=load('player'); return p&&typeof p.n==='string'&&p.n?{n:p.n.slice(0,24),x:typeof p.x==='string'&&HANDLE.test(p.x)?p.x:''}:null;}
+  function pkey(p){return p.x?'@'+p.x.toLowerCase():'n:'+p.n.toLowerCase();}      /* one row per player: by handle when there is one, else by name */
+  function better(a,b){return !b||a.s>b.s||(a.s===b.s&&a.t<b.t);}
+  function rows(a){
+    return (Array.isArray(a)?a:[]).filter(function(e){return e&&typeof e.n==='string'&&e.n&&typeof e.s==='number'&&typeof e.t==='number';})
+      .sort(function(a,b){return b.s-a.s||a.t-b.t;});
+  }
+  /* this device's own copy of the board: each player's best game played here */
+  function keep(e){
+    var a=rows(load('board')), k=pkey(e), old=a.filter(function(o){return pkey(o)===k;})[0];
+    if(better(e,old)){a=a.filter(function(o){return pkey(o)!==k;}); a.push(e); save('board',rows(a).slice(0,100));}
+  }
+  /* One request to the leaderboard service; done(error, answer, status) is called exactly once. It gives up after 8 seconds. */
+  function api(method,body,done){
+    var ctl=window.AbortController?new AbortController():null, status=0, over=false,
+        end=function(err,j){if(over) return; over=true; clearTimeout(timer); done(err,j,status);},
+        timer=setTimeout(function(){if(ctl) ctl.abort(); end('timeout');},8000);
+    if(!window.fetch){end('unsupported'); return;}
+    fetch(API+'/scores',{method:method,headers:body?{'Content-Type':'application/json'}:undefined,body:body?JSON.stringify(body):undefined,signal:ctl?ctl.signal:undefined})
+      .then(function(r){status=r.status; return r.json();})
+      .then(function(j){if(status>=200&&status<300) end(null,j); else end(j&&j.error||'refused');},function(){end('unreachable');});
+  }
+  /* Send one finished game. done gets {sent,best,rank,top,total} or {sent:false,refused}. A game that could not be
+     delivered (no connection, service down or busy) waits in storage and is sent again by flush(). */
+  function post(e,done){
+    api('POST',{n:e.n,x:e.x,s:e.s,t:e.t,k:e.k},function(err,j,status){
+      var w=load('pending'), refused=!!err&&status>=400&&status<500&&status!==429;
+      if(!err||refused){if(w&&w.d===e.d) save('pending',null);}
+      else if(!w||w.d===e.d||pkey(w)!==pkey(e)||better(e,w)) save('pending',e);
+      done(err?{sent:false,refused:refused}:{sent:true,best:!!j.best,rank:j.rank,top:j.top,total:j.total});
+    });
+  }
+  function flush(then){var w=load('pending'); if(w&&typeof w.n==='string'&&typeof w.s==='number') post(w,function(){if(then) then();}); else if(then) then();}
+  function show(d){if(d.open) return; if(d.showModal) d.showModal(); else d.setAttribute('open','');}
+  function hide(d){if(d.close) d.close(); else d.removeAttribute('open');}
+  function openForm(){
+    var p=P||player();
+    $('gname').value=p?p.n:''; $('gx').value=p&&p.x?'@'+p.x:''; formErr('');
+    show(form); $('gname').focus(); $('gname').select();
+  }
+  function formErr(msg,field){
+    $('gerr').textContent=msg; $('gname').removeAttribute('aria-invalid'); $('gx').removeAttribute('aria-invalid');
+    if(field){field.setAttribute('aria-invalid','true'); field.focus();}
+  }
+  function listRows(a,mk){
+    var tb=$('glbb'); tb.textContent='';
+    a.forEach(function(e,i){
+      var tr=el('tr',null,pkey(e)===mk?'me':''), who=el('td',e.n.slice(0,24));
+      if(typeof e.x==='string'&&HANDLE.test(e.x)){var l=el('a','@'+e.x); l.href='https://x.com/'+e.x; l.target='_blank'; l.rel='noopener noreferrer'; who.appendChild(l);}
+      tr.appendChild(el('td',i+1)); tr.appendChild(who); tr.appendChild(el('td',e.s)); tr.appendChild(el('td',mmss(e.t))); tb.appendChild(tr);
+    });
+    $('glbt').hidden=!a.length;
+  }
+  /* The dialog opens at once and fills in when the service answers. If it cannot be reached, the games played on this
+     device are listed instead, and the note says so. */
+  function openBoard(){
+    var me=P||player(), mk=me?pkey(me):'', turn=++asked;
+    listRows([],mk); $('glbn').textContent='Loading\u2026';
+    lb.classList.toggle('rot',turned()); show(lb);
+    flush(function(){api('GET',null,function(err,j){
+      if(turn!==asked||!lb.open) return;
+      var a;
+      if(err||!j||!Array.isArray(j.scores)){
+        a=rows(load('board')).slice(0,50); listRows(a,mk);
+        $('glbn').textContent='The shared leaderboard could not be reached.'+(a.length?' These are the games played on this device.':' Try again in a moment.');
+      } else {
+        a=rows(j.scores); listRows(a,mk);
+        $('glbn').textContent=!a.length?'No scores yet. Finish all three rounds to get on the board.':'Each player\u2019s best game.'+(j.total>a.length?' Top '+a.length+' of '+j.total+' players.':'');
+      }
+    });});
+  }
+  $('gformf').addEventListener('submit',function(ev){
+    ev.preventDefault();
+    var n=$('gname').value.replace(/\s+/g,' ').trim().slice(0,24),
+        x=$('gx').value.trim().replace(/^(https?:\/\/)?(www\.)?(x|twitter)\.com\//i,'').replace(/^@/,'').replace(/[\/?#].*$/,'');
+    if(!n){formErr('Enter a name to play.',$('gname')); return;}
+    if(x&&!HANDLE.test(x)){formErr('An X handle has up to 15 letters, numbers or underscores.',$('gx')); return;}
+    P={n:n,x:x}; save('player',P); hide(form); enter();
+  });
+  $('gcancel').addEventListener('click',function(){hide(form);});
+  $('glbx').addEventListener('click',function(){hide(lb);});
+  $('gboard').addEventListener('click',openBoard);
+  /* a click on the dimmed page around a dialog closes it */
+  [form,lb].forEach(function(d){d.addEventListener('click',function(ev){
+    var r=d.getBoundingClientRect();
+    if(ev.target===d&&(ev.clientX<r.left||ev.clientX>r.right||ev.clientY<r.top||ev.clientY>r.bottom)) hide(d);
+  });});
+  /* put the page back exactly as it was: names, company lines, labels for screen readers, pin sizes */
+  function clean(){
+    if(G.timer) clearInterval(G.timer);
+    if(G.drag&&G.drag.ghost&&G.drag.ghost.parentNode) document.body.removeChild(G.drag.ghost);
+    coJoin(); tray.textContent='';
+    each('.gline,.ring',function(x){x.parentNode.removeChild(x);});
+    each('.gdone',function(x){x.classList.remove('gdone');});
+    PLACES.forEach(function(n){
+      var g=$('n-'+n); g.classList.remove('gnamed','gt','sel');
+      if(g.hasAttribute('data-al')){g.setAttribute('aria-label',g.getAttribute('data-al')); g.removeAttribute('data-al');}
+      g.querySelector('.halo').setAttribute('r',15);
+    });
+    root.classList.remove('game','g1','g2','g3');
+  }
+  function enter(){
+    if(G.on) clean();
+    reset();
+    G={on:true,over:false,wait:false,round:0,score:0,right:0,miss:0,max:0,t:0,t0:null,total:0,left:0,unit:'',queue:[],slots:{},pick:null,mark:null,src:null,drag:null,draw:null,dropped:0,steps:[],si:0,need:{},timer:0,
+       cap:window.matchMedia&&window.matchMedia(COMPACT).matches?13:99};
+    root.classList.add('game'); hud.hidden=false; $('gexit').textContent='Exit';
+    totals(ALLARCS);
+    PLACES.forEach(function(n){
+      var g=$('n-'+n); g.setAttribute('data-al',g.getAttribute('aria-label'));
+      g.setAttribute('aria-label','Unnamed point, '+g.querySelector('.am').textContent.replace(/\s+/g,' ').trim());
+      g.querySelector('.halo').setAttribute('r',22);      /* a bigger target for fingers */
+    });
+    G.timer=setInterval(stat,1000);
+    round(1);
+  }
+  function leave(){
+    if(!G.on) return;
+    clean(); G={on:false}; hud.hidden=true; resume();
+    $('genter').focus({preventScroll:true});
+  }
+  /* taps and keys on the map during a game (wired from the map's own click and keydown listeners above) */
+  function gclick(ev){
+    if(G.wait||G.round===3||!G.pick) return;
+    var n=nodeAt(ev.clientX,ev.clientY); if(n) tryChip(G.pick,n);
+  }
+  function gkey(ev){
+    var g=ev.target.closest&&ev.target.closest('.node');
+    if(!g||G.wait||(ev.key!=='Enter'&&ev.key!==' ')) return;
+    ev.preventDefault();
+    if(G.round===3) tap(g.id.slice(2)); else if(G.pick) tryChip(G.pick,g.id.slice(2));
+  }
+  $('genter').addEventListener('click',openForm);
+  $('gexit').addEventListener('click',leave);
+  tray.addEventListener('pointerdown',function(ev){
+    var c=ev.target.closest('.gchip'); if(!c||G.wait||ev.button>0) return;
+    G.drag={c:c,x:ev.clientX,y:ev.clientY,ghost:null};
+  });
+  tray.addEventListener('click',function(ev){
+    var c=ev.target.closest('.gchip'); if(!c||G.wait||Date.now()-G.dropped<80) return;      /* the click that ends a drag is not a tap */
+    setPick(G.pick===c?null:c);
+  });
+  svg.addEventListener('pointerdown',function(ev){
+    if(!G.on||G.round!==3||G.wait||ev.button>0) return;
+    var n=nodeAt(ev.clientX,ev.clientY); if(!n) return;
+    ev.preventDefault(); G.draw={from:n,x:ev.clientX,y:ev.clientY,ln:null};
+  });
+  window.addEventListener('pointermove',function(ev){
+    var d=G.drag, w=G.draw, x=ev.clientX, y=ev.clientY, n;
+    if(d){
+      if(!d.ghost){
+        if(Math.abs(x-d.x)+Math.abs(y-d.y)<7) return;      /* a small wobble is still a tap */
+        d.ghost=el('div',d.c.textContent,'gghost'+(turned()?' rot':'')); document.body.appendChild(d.ghost); d.c.classList.add('lift'); setPick(null);
+      }
+      d.ghost.style.left=x+'px'; d.ghost.style.top=y+'px'; mark(nodeAt(x,y));
+    } else if(w){
+      if(!w.ln&&Math.abs(x-w.x)+Math.abs(y-w.y)<7) return;
+      n=nodeAt(x,y); if(n===w.from) n=null;
+      w.ln=line(w.from,n?PIN[n]:toMap(x,y),!!n,w.ln); mark(n);
+    }
+  });
+  function drop(ev,cancel){
+    var d=G.drag, w=G.draw; if(!d&&!w) return;
+    var n=cancel?null:nodeAt(ev.clientX,ev.clientY);
+    G.drag=G.draw=null; mark(null);
+    if(d&&d.ghost){document.body.removeChild(d.ghost); d.c.classList.remove('lift'); G.dropped=Date.now(); if(n) tryChip(d.c,n);}
+    if(w){
+      if(w.ln) mapg.removeChild(w.ln);
+      if(cancel) return;
+      if(w.ln&&n&&n!==w.from){gsrc(null); tryArrow(w.from,n);}
+      else if(!w.ln||n===w.from) tap(w.from);
+    }
+  }
+  window.addEventListener('pointerup',function(ev){drop(ev);});
+  window.addEventListener('pointercancel',function(ev){drop(ev,true);});
+  /* a drag in progress must not scroll the page under the finger */
+  document.addEventListener('touchmove',function(ev){if((G.drag||G.draw)&&ev.cancelable) ev.preventDefault();},{passive:false});
+  document.addEventListener('keydown',function(ev){if(ev.key==='Escape'&&G.on&&!form.open&&!lb.open){setPick(null); gsrc(null);}});
+  flush();      /* a score that could not be sent last time */
   /* the "Turn your phone" hint shows for 2 seconds, then fades out */
   var turn=$('turn');
   setTimeout(function(){turn.classList.add('off');},2000);
