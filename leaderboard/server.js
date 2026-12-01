@@ -1,5 +1,5 @@
 'use strict';
-/* Shared leaderboard for the map competition in ../index.html.
+/* Shared leaderboard for the competition in ../index.html.
 
    GET    /scores          the top rows, best first: {scores:[{n,x,s,t}], total}
    POST   /scores          one finished game {n,x,s,t,k}; keeps each player's best; answers {best,rank,top,total}
@@ -25,10 +25,11 @@ const FILE = path.join(DIR, 'board.json');
 const ORIGINS = (process.env.ALLOWED_ORIGINS || 'https://arteemg.github.io').split(',').map((s) => s.trim()).filter(Boolean);
 const ADMIN_TOKEN = process.env.ADMIN_TOKEN || '';
 
-/* These mirror the game: 69 answers at 10 points each, 3 points off per miss. Change them together with index.html. */
-const MAX_SCORE = Number(process.env.MAX_SCORE) || 690;
+/* These mirror the game: 14 answers (10 box names, 4 orange arrows) at 10 points each, 3 points off per miss.
+   Change them together with index.html. */
+const MAX_SCORE = Number(process.env.MAX_SCORE) || 140;
 const MISS_COST = 3;
-const MIN_MS = 30 * 1000;             /* nobody places 69 pieces by hand in under half a minute */
+const MIN_MS = 15 * 1000;             /* nobody places 10 names and draws 4 arrows by hand in under 15 seconds */
 const MAX_MS = 6 * 60 * 60 * 1000;
 const KEEP = 1000;                    /* players stored */
 const SHOW = 50;                      /* rows sent to the page */

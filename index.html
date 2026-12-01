@@ -144,8 +144,9 @@ body{margin:0;background:var(--bg);-webkit-font-smoothing:antialiased}
 .info dl{margin:0 0 4px}
 @media (max-width:560px){.info li,.info li.go{grid-template-columns:1fr auto;gap:2px 12px}.info li .dd{grid-column:1/-1}}
 @media (prefers-reduced-motion:reduce){.flow .fan{transition:none}.flow .sbox,.flow .sstep,.flow .sarr{transition:none}.flow.all .sret,.flow .sstep.on .sret{animation:none}}
-/* Competition: the map as a three-round game. Its two buttons sit at the right end of the "Click any box" line; while a
-   game is on, a bar stays at the top of the screen with the round, the score and the chips still to be placed. */
+/* Competition: the flow strip as a puzzle. Its two buttons sit at the right end of the "Click any box" line. While a
+   game is on, a bar above the strip holds the round and the score, the deals of whatever is selected, and the names
+   still to be placed. It scrolls with the page: the strip it works on is right underneath it. */
 .gbar{grid-column:3;justify-self:end;display:flex;gap:8px}
 .gbtn,.gx{border-radius:999px;border:1.5px solid #fff;background:transparent;color:#fff;font:600 14px/1.15 var(--font-ui);white-space:nowrap;cursor:pointer;transition:background .2s,color .2s}
 .gbtn{padding:8px 18px}
@@ -154,50 +155,56 @@ body{margin:0;background:var(--bg);-webkit-font-smoothing:antialiased}
 .gx{padding:4px 12px;font-size:12.5px;border-width:1px}
 .gbtn:hover,.gx:hover{background:#fff;color:#000}
 .gbtn:focus-visible,.gx:focus-visible,.gchip:focus-visible,.gnext:focus-visible{outline:2px solid #fff;outline-offset:3px}
-.ghud{position:sticky;top:0;z-index:5;padding:10px 16px;background:#000;border-bottom:1px solid rgba(255,255,255,.25);color:#fff;font:14px/1.35 var(--font-ui);user-select:none;-webkit-user-select:none}
+.ghud{padding:10px 16px 8px;background:#000;border-bottom:1px solid rgba(255,255,255,.25);color:#fff;font:14px/1.35 var(--font-ui)}
 .ghud[hidden]{display:none}
 .ghud>div{max-width:1178px;margin:0 auto}
-.ghead{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px}
+.ghead{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;user-select:none;-webkit-user-select:none}
 .ghead b{font-size:15px;font-weight:600}
 .gstat{margin-left:auto;color:var(--soft);font-variant-numeric:tabular-nums}
 .gask{margin:4px 0 0;color:var(--soft);font-size:13px}
-.gtray{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:8px 0 0}
+/* the deal list is the page's own panel (.info), kept short and scrolled inside itself so the strip stays in view */
+.info.gdeals{position:static;max-width:none;margin:8px 0 0;padding:10px 14px;max-height:228px;overflow-y:auto;overscroll-behavior:contain}
+.info.gdeals:empty{display:none}
+.info.gdeals h2{margin:0 0 6px;font-size:15px}
+.info.gdeals li{padding:5px 0}
+.info.gdeals .note{margin:0}
+.gtray{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:8px 0 0;user-select:none;-webkit-user-select:none}
 .gtray:empty{display:none}
 .gchip{padding:6px 11px;border-radius:999px;border:1px solid rgba(255,255,255,.55);background:#000;color:#fff;font:600 13px/1 var(--font-ui);white-space:nowrap;cursor:grab;touch-action:none}
 .gchip:hover{border-color:#fff}
 .gchip[aria-pressed=true]{background:#fff;color:#000;border-color:#fff}
 .gchip.lift{opacity:.3}
 .gchip.bad{border-color:var(--ret);color:var(--ret);animation:gno .4s}
-.gmore,.gmsg{color:var(--soft);font-size:12.5px}
 .gmsg{color:#fff;font-size:14px;font-weight:600}
 .gnext{padding:7px 16px;border-radius:999px;border:0;background:#fff;color:#000;font:600 13.5px/1.15 var(--font-ui);cursor:pointer}
 .gnext:hover{background:#e9e9e9}
-/* the chip being dragged: it rides just above the pointer so a finger does not cover it */
+/* the name being dragged: it rides just above the pointer so a finger does not cover it */
 .gghost{position:fixed;z-index:30;pointer-events:none;transform:translate(-50%,-150%);padding:6px 11px;border-radius:999px;background:#fff;color:#000;font:600 13px/1 var(--font-ui);white-space:nowrap;box-shadow:0 6px 20px rgba(0,0,0,.6)}
 .gghost.rot{transform:translate(-50%,-50%) rotate(90deg) translate(0,-100%)}
 @keyframes gno{20%{transform:translateX(-5px)}40%{transform:translateX(5px)}60%{transform:translateX(-3px)}80%{transform:translateX(3px)}}
 @keyframes gfade{0%,55%{opacity:1}100%{opacity:0}}
 #root.game .gtop{display:none}
 #root.game svg{user-select:none;-webkit-user-select:none}
-#root.game .arc:not(.on){opacity:0}                      /* arrows stay off the map until round 3 puts them back */
-#root.game .arc.gdone{opacity:.16}
-#root.game .hit,#root.game #strip{pointer-events:none}
-#root.g3 .node{touch-action:none}                        /* arrows are drawn from the points, so a finger there must not scroll */
-#root.game .node.minor text{opacity:1}                   /* every point shows its numbers: they are the clues */
-#root.game .node .th,#root.game .node .flag{visibility:hidden}
-#root.game .node.gnamed .th,#root.game .node.gnamed .flag{visibility:visible}
-#root.game .node.minor.gnamed .flag{opacity:1}
-#root.g1 .node .ts{visibility:hidden}
-#root.game .node.gt .halo{fill:rgba(255,255,255,.14);stroke:#fff;stroke-width:1.5}      /* the point a drag would land on */
-#root.g3 .sbox:not(.on),#root.g3 .sstep:not(.on),#root.g3 .sarr:not(.on){opacity:.24}
-.flow .gq{fill:rgba(255,255,255,.6)}
-.flow .gline{fill:none;stroke:#fff;stroke-width:1.8;pointer-events:none}
-.flow .gline.bad{stroke:var(--ret);animation:gfade .5s forwards}
+#root.game #mapg,#root.game .sstep,#root.game .sarr{pointer-events:none}      /* only the boxes take clicks; the map is there to be read */
+#root.game.focus .sbox:not(.on),#root.game.focus .sstep:not(.on),#root.game.focus .sarr:not(.on){opacity:1}      /* the strip is the board, so it never dims */
+#root.game .sstep.back:not(.gput){visibility:hidden}      /* an orange arrow is gone until the player puts it back */
+#root.game .sstep.gput .sret{animation:march .9s linear infinite}
+#root.game .sbox.gblank rect{fill:#000;stroke-dasharray:4 3}      /* blank boxes all look alike, whatever kind they are */
+#root.game .sbox.gblank .sh:not(.gqm){visibility:hidden}
+.flow .gqm{fill:rgba(255,255,255,.6)}
+#root.game .sbox.gt rect{fill:rgba(255,255,255,.22);stroke-width:2.6}      /* the box a drag would land on */
+#root.game .sbox.gsrc rect,#root.game .sbox.gbad rect{stroke:var(--ret);stroke-width:2.6}
+#root.g2 .sbox{touch-action:none}      /* arrows are drawn from the boxes, so a finger there must not scroll */
+.flow .gline{fill:none;stroke:var(--ret);stroke-width:1.6;stroke-dasharray:5 4;pointer-events:none}
+.flow .gline.bad{animation:gfade .5s forwards}
 @media (max-height:520px),(orientation:portrait) and (max-width:700px){
   .ghud{padding:6px 14px}
   .ghead b{font-size:13.5px}
   .gstat{font-size:12.5px}
   .gask{margin-top:2px;font-size:12px}
+  .info.gdeals{margin-top:5px;padding:6px 10px;max-height:100px}
+  .info.gdeals h2{margin-bottom:2px;font-size:13px}
+  .info.gdeals li{padding:4px 0;font-size:12px}
   .gtray{margin-top:5px;gap:5px}
   .gchip{padding:5px 9px;font-size:12px}
   dialog.gdlg{padding:14px 18px}
@@ -205,7 +212,7 @@ body{margin:0;background:var(--bg);-webkit-font-smoothing:antialiased}
   dialog.gdlg p{margin-bottom:10px}
   #gform{margin-top:12px}      /* near the top of the screen, clear of the phone's keyboard */
 }
-@media (prefers-reduced-motion:reduce){.gchip.bad{animation:none}}
+@media (prefers-reduced-motion:reduce){.gchip.bad{animation:none}#root.game .sstep.gput .sret{animation:none}}
 /* The sign-up form and the leaderboard are dialogs on top of the page. The form always stands upright, the way the
    phone's keyboard does; the leaderboard is turned with the page on a phone held upright (.rot). */
 .gdlg{width:min(420px,calc(100vw - 32px));max-height:calc(100vh - 32px);max-height:calc(100dvh - 32px);padding:20px 22px 18px;border:1px solid rgba(255,255,255,.55);border-radius:14px;background:#000;color:#fff;font:14px/1.45 var(--font-ui);overflow:auto}
@@ -272,6 +279,7 @@ body{margin:0;background:var(--bg);-webkit-font-smoothing:antialiased}
 <div id="ghud" class="ghud" hidden><div>
 <div class="ghead"><b id="gtitle"></b><span id="gstat" class="gstat"></span><button id="gexit" class="gx" type="button">Exit</button></div>
 <p id="gask" class="gask" aria-live="polite"></p>
+<div id="gdeals" class="info gdeals"></div>
 <div id="gtray" class="gtray"></div>
 </div></div>
 <div class="wrap flow" id="root">
@@ -332,7 +340,7 @@ body{margin:0;background:var(--bg);-webkit-font-smoothing:antialiased}
 <dialog id="gform" class="gdlg" aria-labelledby="gformh">
 <form id="gformf" novalidate>
 <h2 id="gformh">Enter the competition</h2>
-<p>Three rounds on the map: name the places, place the companies, draw the arrows. Your name, X handle and score are shown publicly on the leaderboard.</p>
+<p>Rebuild the financing flow from its deals: name each box, then put the orange arrows back. Your name, X handle and score are shown publicly on the leaderboard.</p>
 <label for="gname">Name</label>
 <input id="gname" type="text" maxlength="24" autocomplete="nickname" enterkeyhint="go" aria-describedby="gerr">
 <label for="gx">X handle <i>(optional)</i></label>
@@ -530,7 +538,7 @@ body{margin:0;background:var(--bg);-webkit-font-smoothing:antialiased}
     if((g=tg.closest('.hit'))) return ['arc',g.getAttribute('data-a')];
     return null;
   }
-  /* while a competition is on, the map belongs to the game (see below) and nothing opens */
+  /* while a competition is on, clicks and keys belong to the game (see below) and nothing opens */
   svg.addEventListener('click',function(ev){if(G.on){gclick(ev); return;} var h=hitOf(ev.target); if(h) pick(h[0],h[1]); else if(sel) resume();});
   svg.addEventListener('keydown',function(ev){if(G.on){gkey(ev); return;} var h=hitOf(ev.target); if(h&&(ev.key==='Enter'||ev.key===' ')){ev.preventDefault(); pick(h[0],h[1]);}});
   document.addEventListener('keydown',function(ev){if(ev.key==='Escape'&&sel&&!document.querySelector('dialog[open]')) resume();});      /* with a dialog open, Escape closes only the dialog */
@@ -576,28 +584,38 @@ body{margin:0;background:var(--bg);-webkit-font-smoothing:antialiased}
   window.addEventListener('load',placeFlags);
   if(window.ResizeObserver) new ResizeObserver(placeFlags).observe(svg);
   /* ---- Competition ----
-     The map as a three-round game. Every point keeps its numbers and loses its name, so the player works out what it is:
-     round 1 puts the place names back, round 2 the companies, round 3 the arrows, one step of the flow at a time.
-     A right answer scores 10 and a wrong one costs 3. Chips can be dragged, or tapped and then placed with a second tap;
-     arrows can be dragged, or made by tapping the start and then the end. So it works with a mouse, a finger or the keyboard. */
-  var PLACES=Object.keys(INFO), mapg=$('mapg'), hud=$('ghud'), tray=$('gtray'), G={on:false}, PIN={};
-  var ASK={'s-in':'Where does private credit and equity go?','s-loan':'Where do loans and leases go?','s-capex':'Where does capex go?','s-rent':'Where does rented compute go?','sr-comp':'Where do compute bills go?','sr-debt':'Where does debt service go?','sr-coup':'Where do coupons go?'};
-  var COMPACT='(max-height:520px),(orientation:portrait) and (max-width:700px)';
-  PLACES.forEach(function(n){var h=$('n-'+n).querySelector('.halo'); PIN[n]=[+h.getAttribute('cx'),+h.getAttribute('cy')];});
-  /* Where things are on screen. Everything is measured from the pins' own screen boxes, so it also holds in the
+     The financing flow as a puzzle. One box of the strip keeps its name; the others are blank and the four orange
+     arrows are gone. The clues are what the page already shows for a box or an arrow: its deals, and its places and
+     money on the map.
+     Round 1: the player selects a blank box, reads its deals and the map, and puts the right name on it (drag a name
+     onto a box, or select the box and click the name).
+     Round 2: one orange arrow at a time, the deals behind it are listed and its money is lit on the map; the player
+     draws it from the box that pays to the box that is paid (drag, or click one box and then the other).
+     A right answer scores 10 and a wrong one costs 3. The leaderboard service checks scores against the same numbers
+     (MAX_SCORE and MISS_COST in leaderboard/server.js), so change them together. */
+  var BOXES=Object.keys(BOX), GIVEN='b-gpu', FLOWS=['sr-cust','sr-comp','sr-debt','sr-coup'];
+  /* who pays whom on each orange arrow; any listed payer to any listed receiver is right */
+  var PAY={'sr-cust':[['b-solved'],['b-labs']],'sr-comp':[['b-labs'],['b-hyp','b-neo']],'sr-debt':[['b-hyp','b-neo'],['b-debt']],'sr-coup':[['b-debt'],['b-ins','b-bond','b-eq']]};
+  var strip=$('strip'), hud=$('ghud'), tray=$('gtray'), deals=$('gdeals'), G={on:false}, MID={}, HALF={};
+  BOXES.forEach(function(id){
+    var r=$(id).querySelector('rect'), w=+r.getAttribute('width'), h=+r.getAttribute('height');
+    MID[id]=[+r.getAttribute('x')+w/2,+r.getAttribute('y')+h/2]; HALF[id]=[w/2,h/2];      /* centre and half-size, in the strip's own units */
+  });
+  /* Where things are on screen. Everything is measured from the boxes' own screen rectangles, so it also holds in the
      turned-phone layout, where the page is rotated a quarter turn. */
-  function scr(n){var r=$('n-'+n).querySelector('.shape').getBoundingClientRect(); return [r.left+r.width/2,r.top+r.height/2];}
-  function gview(){      /* screen-to-map transform, from two pins that sit far apart */
-    var s=scr('sea'), s2=scr('hou'), m=PIN.sea, m2=PIN.hou, ax=s2[0]-s[0], ay=s2[1]-s[1], bx=m2[0]-m[0], by=m2[1]-m[1], q=ax*ax+ay*ay||1;
-    return {s:s,m:m,re:(bx*ax+by*ay)/q,im:(by*ax-bx*ay)/q,k:Math.sqrt(q/(bx*bx+by*by))};
+  function rectOf(id){return $(id).querySelector('rect').getBoundingClientRect();}
+  function mid(id){var r=rectOf(id); return [r.left+r.width/2,r.top+r.height/2];}
+  function toStrip(x,y){      /* a screen point in the strip's units, worked out from two boxes at opposite ends */
+    var s=mid('b-ins'), s2=mid('b-solved'), m=MID['b-ins'], m2=MID['b-solved'], ax=s2[0]-s[0], ay=s2[1]-s[1], bx=m2[0]-m[0], by=m2[1]-m[1],
+        q=ax*ax+ay*ay||1, re=(bx*ax+by*ay)/q, im=(by*ax-bx*ay)/q, px=x-s[0], py=y-s[1];
+    return [m[0]+px*re-py*im,m[1]+px*im+py*re];
   }
-  function toMap(x,y){var v=gview(), px=x-v.s[0], py=y-v.s[1]; return [v.m[0]+px*v.re-py*v.im,v.m[1]+px*v.im+py*v.re];}
-  /* the point under a pointer: inside its label block or close to its pin; when several qualify, the nearest pin wins */
-  function nodeAt(x,y){
-    var lim=Math.max(28,46*gview().k), best=null, bd=1e9;
-    PLACES.forEach(function(n){
-      var p=scr(n), d=Math.sqrt((p[0]-x)*(p[0]-x)+(p[1]-y)*(p[1]-y)), r=$('n-'+n).getBoundingClientRect();
-      if((d<lim||(x>=r.left&&x<=r.right&&y>=r.top&&y<=r.bottom))&&d<bd){bd=d; best=n;}
+  /* the box under a pointer, with a little slack around it; between two that qualify, the nearer centre wins */
+  function boxAt(x,y){
+    var best=null, bd=1e9;
+    BOXES.forEach(function(id){
+      var r=rectOf(id), dx=x-(r.left+r.width/2), dy=y-(r.top+r.height/2), d=dx*dx+dy*dy;
+      if(x>=r.left-6&&x<=r.right+6&&y>=r.top-6&&y<=r.bottom+6&&d<bd){bd=d; best=id;}
     });
     return best;
   }
@@ -609,120 +627,125 @@ body{margin:0;background:var(--bg);-webkit-font-smoothing:antialiased}
   function say(title,ask){$('gtitle').textContent=title; $('gask').textContent=ask;}
   function stat(){
     var a=[];
-    if(!G.over){
-      if(G.round===3) a.push('Step '+(Math.min(G.si,G.steps.length-1)+1)+' of '+G.steps.length);
-      a.push((G.total-G.left)+' of '+G.total+' '+G.unit);
-    }
+    if(!G.over) a.push((G.total-G.left)+' of '+G.total+' '+G.unit);
     a.push('Score '+G.score,mmss(clock()));
     $('gstat').textContent=a.join(' \u00b7 ');
   }
-  /* the tray holds the chips still to place; on a small screen it shows a few at a time and tops itself up */
-  function deal(list){G.queue=shuffle(list.slice()); G.total=G.left=list.length; G.max+=10*list.length; tray.textContent=''; fill();}
-  function fill(){
-    var more=tray.querySelector('.gmore'); if(more) tray.removeChild(more);
-    while(G.queue.length&&tray.querySelectorAll('.gchip').length<G.cap){
-      var c=el('button',G.queue.shift(),'gchip'); c.type='button'; c.setAttribute('aria-pressed','false'); tray.appendChild(c);
-    }
-    if(G.queue.length) tray.appendChild(el('span','+'+G.queue.length+' more','gmore'));
-  }
   function setPick(c){if(G.pick) G.pick.setAttribute('aria-pressed','false'); G.pick=c||null; if(c) c.setAttribute('aria-pressed','true');}
-  function mark(n){if(G.mark===n) return; if(G.mark) $('n-'+G.mark).classList.remove('gt'); G.mark=n||null; if(n) $('n-'+n).classList.add('gt');}
-  function gsrc(n){if(G.src) $('n-'+G.src).classList.remove('sel'); G.src=n||null; if(n) $('n-'+n).classList.add('sel');}
-  function good(n){
+  function mark(id){if(G.mark===id) return; if(G.mark) $(G.mark).classList.remove('gt'); G.mark=id||null; if(id) $(id).classList.add('gt');}
+  function payer(id){if(G.src) $(G.src).classList.remove('gsrc'); G.src=id||null; if(id) $(id).classList.add('gsrc');}
+  function flash(x,cls){x.classList.add(cls); setTimeout(function(){x.classList.remove(cls);},450);}
+  function good(id){
     G.right++; G.left--; tally();
     if(!motion) return;
-    var c=document.createElementNS(NS,'circle'); c.setAttribute('class','ring'); c.setAttribute('cx',PIN[n][0]); c.setAttribute('cy',PIN[n][1]); c.setAttribute('r',22);
-    mapg.appendChild(c); setTimeout(function(){if(c.parentNode) c.parentNode.removeChild(c);},600);
+    var c=document.createElementNS(NS,'circle'); c.setAttribute('class','ring'); c.setAttribute('cx',MID[id][0]); c.setAttribute('cy',MID[id][1]); c.setAttribute('r',26);
+    strip.appendChild(c); setTimeout(function(){if(c.parentNode) c.parentNode.removeChild(c);},600);
   }
   function bad(){G.miss++; tally();}
   /* the score is worked out from the two counts, so a miss made while the score is still 0 is paid for later */
   function tally(){G.score=Math.max(0,10*G.right-3*G.miss); stat();}
-  /* round 2: each company line is split into one piece per company; a piece reads "?" until its company is placed */
-  function coSplit(){
-    G.slots={};
-    PLACES.forEach(function(n){
-      var lines=$('n-'+n).querySelectorAll('.ts'), list=G.slots[n]=[];
-      for(var i=0;i<lines.length;i++) (function(ln){
-        var raw=ln.textContent; ln.setAttribute('data-raw',raw); ln.textContent='';
-        raw.split(', ').forEach(function(part,j,all){
-          var name=part.replace(/,$/,''), sep=j<all.length-1?', ':part.length>name.length?',':'', t=document.createElementNS(NS,'tspan');
-          t.setAttribute('class','gq'); t.textContent='?'+sep; ln.appendChild(t); list.push({name:name,sep:sep,t:t,done:false});
-        });
-      })(lines[i]);
-    });
+  /* the clue panel in the bar: a heading, then the same deal rows the page lists for a box or an arrow */
+  function showDeals(title,head,rows,note){
+    deals.textContent=''; deals.appendChild(el('h2',title));
+    if(rows.length) deals.appendChild(dealList(head,rows));
+    if(note) deals.appendChild(el('p',note,'note'));
+    deals.scrollTop=0;
   }
-  function coJoin(){each('.ts[data-raw]',function(t){t.textContent=t.getAttribute('data-raw'); t.removeAttribute('data-raw');}); G.slots={};}
-  function tryChip(c,n){
-    var v=c.textContent, g=$('n-'+n), ok=false;
-    if(G.round===1){if(NAME[n]===v&&!g.classList.contains('gnamed')){ok=true; g.classList.add('gnamed'); g.setAttribute('aria-label',v);}}
-    else {
-      var s=(G.slots[n]||[]).filter(function(s){return !s.done&&s.name===v;})[0];
-      if(s){ok=true; s.done=true; s.t.textContent=s.name+s.sep; s.t.removeAttribute('class');}
-    }
+  function dealsOf(arcs){      /* the deals behind a set of map arrows, each once, newest first */
+    var seen={}, rows=[];
+    arcs.forEach(function(k){ARC[k].deals.forEach(function(r){if(!seen[r[1]]){seen[r[1]]=1; rows.push(r);}});});
+    return rows.sort(function(a,b){return when(b[0])-when(a[0]);});
+  }
+  /* light the map the way a click on the normal page does: these arrows, their places and totals, and the moving dots */
+  function light(arcs,nodes,ses,fan,waves){
+    reset(); root.classList.add('focus'); nodes=nodes.slice();
+    arcs.forEach(function(k){$(k).classList.add('on'); nodes.push(E[k][0],E[k][1]);});
+    totals(arcs);
+    fan.forEach(function(k){$(k).classList.add('on');});
+    nodes.forEach(function(n){$('n-'+n).classList.add('on');});
+    if(motion) stream(arcs.concat(fan).concat(ses),waves,gen);
+  }
+  /* round 1: select a box to see its deals and its map; a blank box does not say which box it is */
+  function look(id){
+    var b=BOX[id], ses=[];
+    for(var k in SE) if(k.indexOf('srp-')!==0&&SE[k].indexOf(id)>=0) ses.push(k);      /* the white arrows in and out of it; never an orange one */
+    light(b.arcs,id==='b-solved'?Object.keys(INFO):b.places,ses,b.fan||[],{});
+    G.sel=id; $(id).classList.add('sel'); $(id).setAttribute('aria-pressed','true');
+    showDeals(G.named[id]?b.n:'Which box made these deals?','Recent major deals',DEALS[id]||[]);
+  }
+  function blankBox(id,i){
+    var g=$(id), q=document.createElementNS(NS,'text');
+    g.classList.add('gblank'); g.setAttribute('aria-label','Blank box '+(i+1)+' of '+BOXES.length);
+    q.setAttribute('class','sh gqm'); q.setAttribute('x',MID[id][0]); q.setAttribute('y',MID[id][1]); q.setAttribute('text-anchor','middle'); q.setAttribute('dominant-baseline','central');
+    q.textContent='?'; g.appendChild(q);
+  }
+  function nameBox(id){
+    var g=$(id), q=g.querySelector('.gqm');
+    G.named[id]=true; g.classList.remove('gblank'); if(q) g.removeChild(q); g.setAttribute('aria-label',BOX[id].n);
+  }
+  function tryName(c,id){
     if(G.pick===c) setPick(null);
-    if(!ok){bad(); c.classList.add('bad'); setTimeout(function(){c.classList.remove('bad');},450); return;}
-    tray.removeChild(c); fill(); good(n);
-    if(!G.left) roundDone();
+    if(G.named[id]) return;
+    if(BOX[id].n!==c.textContent){bad(); flash(c,'bad'); flash($(id),'gbad'); return;}
+    nameBox(id); tray.removeChild(c); good(id);
+    if(!G.left){look(id); roundDone(); return;}
+    if(G.sel!==id) return;
+    /* the selected box is answered: move on to the next blank one, so its deals are up straight away */
+    for(var i=1, at=BOXES.indexOf(id);i<BOXES.length;i++){var n=BOXES[(at+i)%BOXES.length]; if(!G.named[n]){look(n); break;}}
   }
-  /* round 3: a straight guide line from one pin towards a point; with end set, it stops short so the arrowhead meets the pin */
-  function line(a,p,end,ln){
-    var A=PIN[a], dx=p[0]-A[0], dy=p[1]-A[1], L=Math.sqrt(dx*dx+dy*dy)||1, s=Math.min(10,L/2), e=end?Math.max(s,L-17):L;
-    if(!ln){ln=document.createElementNS(NS,'line'); ln.setAttribute('class','gline'); ln.setAttribute('marker-end','url(#m-fan)'); mapg.appendChild(ln);}
-    ln.setAttribute('x1',A[0]+dx/L*s); ln.setAttribute('y1',A[1]+dy/L*s); ln.setAttribute('x2',A[0]+dx/L*e); ln.setAttribute('y2',A[1]+dy/L*e);
+  /* round 2: an orange guide line from one box towards a point, or up to the edge of the box it would land on */
+  function edge(id,p){      /* where the line from this box's centre towards p leaves the box */
+    var A=MID[id], dx=p[0]-A[0], dy=p[1]-A[1], t=Math.min(1,HALF[id][0]/(Math.abs(dx)||1e-9),HALF[id][1]/(Math.abs(dy)||1e-9));
+    return [A[0]+dx*t,A[1]+dy*t];
+  }
+  function gline(a,p,over,ln){
+    var from=edge(a,over?MID[over]:p), to=over?edge(over,MID[a]):p;
+    if(!ln){ln=document.createElementNS(NS,'line'); ln.setAttribute('class','gline'); ln.setAttribute('marker-end','url(#smk2)'); strip.appendChild(ln);}
+    ln.setAttribute('x1',from[0]); ln.setAttribute('y1',from[1]); ln.setAttribute('x2',to[0]); ln.setAttribute('y2',to[1]);
     return ln;
   }
-  function tryArrow(a,b){
-    var k=G.need[a+'>'+b];
-    if(!k){
-      bad(); var ln=line(a,PIN[b],true); ln.setAttribute('class','gline bad'); ln.setAttribute('marker-end','url(#m-fan2)');
-      setTimeout(function(){if(ln.parentNode) ln.parentNode.removeChild(ln);},520); return;
-    }
-    delete G.need[a+'>'+b]; $(k).classList.add('on'); good(b);
-    if(!G.left) stepDone();
-  }
-  function tap(n){if(G.src&&G.src!==n){var a=G.src; gsrc(null); tryArrow(a,n);} else gsrc(G.src===n?null:n);}
-  /* one step of the flow: the strip lights that step, and the numbers at the places switch to that step alone */
-  function stepStart(){
-    var id=G.steps[G.si], s=STEP[id];
-    G.wait=false; G.need={}; s.arcs.forEach(function(k){G.need[E[k][0]+'>'+E[k][1]]=k;}); G.total=G.left=s.arcs.length;
-    each('#strip .on',function(x){x.classList.remove('on');});
-    $(id).classList.add('on'); s.se.forEach(function(k){seOn(k); SE[k].concat(SEX[k]||[]).forEach(function(b){$(b).classList.add('on');});});
-    totals(s.arcs);
-    say('Round 3 of 3 \u00b7 Draw the arrows',(ASK[id]||'Where does '+s.n.toLowerCase()+' go?')+' Drag from the place it leaves to the place it reaches, or tap one and then the other. The numbers now show this step only.');
+  function flowStart(){
+    var f=G.flows[G.fi], s=STEP[f];
+    G.wait=false; payer(null);
+    light(s.arcs,s.wave?Object.keys(INFO):[],[],s.fan||[],{inn:s.wave==='in'});
+    showDeals(s.n,'Deals behind this arrow',dealsOf(s.arcs),s.note);
+    say('Round 2 of 2 \u00b7 Put the orange arrows back',s.n+': draw the arrow from the box that pays to the box that is paid. Drag from one box to the other, or click one and then the other.');
     stat();
   }
-  function stepDone(){
-    var me=G, arcs=STEP[G.steps[G.si]].arcs; G.wait=true; gsrc(null);
-    if(G.si+1>=G.steps.length){roundDone(); return;}
-    setTimeout(function(){
-      if(G!==me) return;
-      arcs.forEach(function(k){$(k).classList.remove('on'); $(k).classList.add('gdone');});
-      G.si++; stepStart();
-    },motion?900:300);
+  function tryFlow(a,b){
+    var f=G.flows[G.fi], me=G;
+    if(PAY[f][0].indexOf(a)<0||PAY[f][1].indexOf(b)<0){
+      bad(); var ln=gline(a,null,b); ln.setAttribute('class','gline bad');
+      setTimeout(function(){if(ln.parentNode) ln.parentNode.removeChild(ln);},520); return;
+    }
+    $(f).classList.add('gput'); good(b); G.wait=true;
+    if(G.fi+1>=G.flows.length){roundDone(); return;}
+    setTimeout(function(){if(G!==me) return; G.fi++; flowStart();},motion?800:300);
   }
+  function tap(id){if(G.src&&G.src!==id){var a=G.src; payer(null); tryFlow(a,id);} else payer(G.src===id?null:id);}
   function round(r){
-    G.round=r; G.wait=false; root.classList.remove('g1','g2','g3'); root.classList.add('g'+r); tray.textContent='';
+    G.round=r; G.wait=false; root.classList.remove('g1','g2'); root.classList.add('g'+r); tray.textContent=''; setPick(null);
     if(r===1){
-      G.unit='names'; deal(PLACES.map(function(n){return NAME[n];}));
-      say('Round 1 of 3 \u00b7 Name the places','Drag each name onto its point, or tap a name and then a point. The numbers are your clues.');
-    } else if(r===2){
-      G.unit='companies'; coSplit(); var all=[]; PLACES.forEach(function(n){G.slots[n].forEach(function(s){all.push(s.name);});}); deal(all);
-      say('Round 2 of 3 \u00b7 Place the companies','Drag each company onto the place where it sits, or tap it and then the place. Every ? is one that is still missing.');
+      var names=BOXES.filter(function(id){return !G.named[id];}).map(function(id){return BOX[id].n;});
+      G.unit='boxes'; G.total=G.left=names.length; G.max+=10*names.length;
+      shuffle(names).forEach(function(n){var c=el('button',n,'gchip'); c.type='button'; c.setAttribute('aria-pressed','false'); tray.appendChild(c);});
+      say('Round 1 of 2 \u00b7 Name the boxes','Click a blank box to see its deals and its places on the map. Then drag its name onto it, or click the name.');
+      look(GIVEN);
     } else {
-      G.unit='arrows'; coJoin(); G.steps=Object.keys(STEP).filter(function(k){return STEP[k].arcs.length;}); G.si=0;
-      G.steps.forEach(function(k){G.max+=10*STEP[k].arcs.length;}); stepStart();
+      G.unit='arrows'; G.flows=shuffle(FLOWS.slice()); G.fi=0; G.total=G.left=G.flows.length; G.max+=10*G.flows.length; G.sel=null;
+      flowStart();
     }
     G.t0=performance.now(); stat();
   }
   function roundDone(){
     pause(); G.wait=true; setPick(null); stat();
-    if(G.round===3){finish(); return;}
+    if(G.round===2){finish(); return;}
     tray.textContent=''; tray.appendChild(el('span','Round '+G.round+' complete.','gmsg'));
     var b=el('button','Next round','gnext'); b.type='button'; b.addEventListener('click',function(){round(G.round+1);}); tray.appendChild(b); b.focus({preventScroll:true});
   }
   function finish(){
-    G.over=true; root.classList.remove('g3');
-    ALLARCS.forEach(function(k){$(k).classList.remove('gdone'); $(k).classList.add('on');}); totals(ALLARCS);
+    G.over=true; root.classList.remove('g1','g2'); payer(null); deals.textContent='';
+    resume();      /* the whole flow and map again, running */
     var me=G, e=P?{n:P.n,x:P.x,s:G.score,t:Math.round(G.t),k:G.miss,d:Date.now()}:null,
         text=(P?P.n+', you':'You')+' scored '+G.score+' of '+G.max+' in '+mmss(G.t)+', with '+G.miss+(G.miss===1?' miss.':' misses.');
     say('Competition finished',text+(e?' Sending your score to the leaderboard\u2026':''));
@@ -815,7 +838,7 @@ body{margin:0;background:var(--bg);-webkit-font-smoothing:antialiased}
         $('glbn').textContent='The shared leaderboard could not be reached.'+(a.length?' These are the games played on this device.':' Try again in a moment.');
       } else {
         a=rows(j.scores); listRows(a,mk);
-        $('glbn').textContent=!a.length?'No scores yet. Finish all three rounds to get on the board.':'Each player\u2019s best game.'+(j.total>a.length?' Top '+a.length+' of '+j.total+' players.':'');
+        $('glbn').textContent=!a.length?'No scores yet. Finish both rounds to get on the board.':'Each player\u2019s best game.'+(j.total>a.length?' Top '+a.length+' of '+j.total+' players.':'');
       }
     });});
   }
@@ -835,50 +858,47 @@ body{margin:0;background:var(--bg);-webkit-font-smoothing:antialiased}
     var r=d.getBoundingClientRect();
     if(ev.target===d&&(ev.clientX<r.left||ev.clientX>r.right||ev.clientY<r.top||ev.clientY>r.bottom)) hide(d);
   });});
-  /* put the page back exactly as it was: names, company lines, labels for screen readers, pin sizes */
+  /* put the page back exactly as it was: box names, labels for screen readers, the orange arrows */
   function clean(){
     if(G.timer) clearInterval(G.timer);
     if(G.drag&&G.drag.ghost&&G.drag.ghost.parentNode) document.body.removeChild(G.drag.ghost);
-    coJoin(); tray.textContent='';
-    each('.gline,.ring',function(x){x.parentNode.removeChild(x);});
-    each('.gdone',function(x){x.classList.remove('gdone');});
-    PLACES.forEach(function(n){
-      var g=$('n-'+n); g.classList.remove('gnamed','gt','sel');
+    tray.textContent=''; deals.textContent='';
+    each('.gline,.gqm,#strip .ring',function(x){x.parentNode.removeChild(x);});
+    BOXES.forEach(function(id){
+      var g=$(id); g.classList.remove('gblank','gt','gsrc','gbad');
       if(g.hasAttribute('data-al')){g.setAttribute('aria-label',g.getAttribute('data-al')); g.removeAttribute('data-al');}
-      g.querySelector('.halo').setAttribute('r',15);
     });
-    root.classList.remove('game','g1','g2','g3');
+    FLOWS.forEach(function(f){$(f).classList.remove('gput');});
+    root.classList.remove('game','g1','g2');
   }
   function enter(){
     if(G.on) clean();
-    reset();
-    G={on:true,over:false,wait:false,round:0,score:0,right:0,miss:0,max:0,t:0,t0:null,total:0,left:0,unit:'',queue:[],slots:{},pick:null,mark:null,src:null,drag:null,draw:null,dropped:0,steps:[],si:0,need:{},timer:0,
-       cap:window.matchMedia&&window.matchMedia(COMPACT).matches?13:99};
+    G={on:true,over:false,wait:false,round:0,score:0,right:0,miss:0,max:0,t:0,t0:null,total:0,left:0,unit:'',named:{},sel:null,pick:null,mark:null,src:null,drag:null,draw:null,dropped:0,flows:[],fi:0,timer:0};
     root.classList.add('game'); hud.hidden=false; $('gexit').textContent='Exit';
-    totals(ALLARCS);
-    PLACES.forEach(function(n){
-      var g=$('n-'+n); g.setAttribute('data-al',g.getAttribute('aria-label'));
-      g.setAttribute('aria-label','Unnamed point, '+g.querySelector('.am').textContent.replace(/\s+/g,' ').trim());
-      g.querySelector('.halo').setAttribute('r',22);      /* a bigger target for fingers */
+    BOXES.forEach(function(id,i){
+      var g=$(id); g.setAttribute('data-al',g.getAttribute('aria-label'));
+      if(id===GIVEN) G.named[id]=true; else blankBox(id,i);
     });
     G.timer=setInterval(stat,1000);
     round(1);
+    if(turned()) $('rot').scrollTop=0; else window.scrollTo(0,0);      /* the bar and the strip are at the top of the page */
   }
   function leave(){
     if(!G.on) return;
     clean(); G={on:false}; hud.hidden=true; resume();
     $('genter').focus({preventScroll:true});
   }
-  /* taps and keys on the map during a game (wired from the map's own click and keydown listeners above) */
+  /* clicks and keys on the strip during a game (wired from the diagram's own click and keydown listeners above) */
   function gclick(ev){
-    if(G.wait||G.round===3||!G.pick) return;
-    var n=nodeAt(ev.clientX,ev.clientY); if(n) tryChip(G.pick,n);
+    if(G.wait||G.over||G.round!==1) return;      /* round 2 is handled where the pointer is released, below */
+    var id=boxAt(ev.clientX,ev.clientY); if(!id) return;
+    if(G.pick&&!G.named[id]) tryName(G.pick,id); else look(id);
   }
   function gkey(ev){
-    var g=ev.target.closest&&ev.target.closest('.node');
-    if(!g||G.wait||(ev.key!=='Enter'&&ev.key!==' ')) return;
+    var g=ev.target.closest&&ev.target.closest('.sbox');
+    if(!g||G.wait||G.over||(ev.key!=='Enter'&&ev.key!==' ')) return;
     ev.preventDefault();
-    if(G.round===3) tap(g.id.slice(2)); else if(G.pick) tryChip(G.pick,g.id.slice(2));
+    if(G.round===2) tap(g.id); else if(G.pick&&!G.named[g.id]) tryName(G.pick,g.id); else look(g.id);
   }
   $('genter').addEventListener('click',openForm);
   $('gexit').addEventListener('click',leave);
@@ -886,46 +906,48 @@ body{margin:0;background:var(--bg);-webkit-font-smoothing:antialiased}
     var c=ev.target.closest('.gchip'); if(!c||G.wait||ev.button>0) return;
     G.drag={c:c,x:ev.clientX,y:ev.clientY,ghost:null};
   });
+  /* a click on a name answers for the selected box if that box is still blank; otherwise it picks the name up,
+     and the next blank box clicked gets it */
   tray.addEventListener('click',function(ev){
     var c=ev.target.closest('.gchip'); if(!c||G.wait||Date.now()-G.dropped<80) return;      /* the click that ends a drag is not a tap */
-    setPick(G.pick===c?null:c);
+    if(G.sel&&!G.named[G.sel]) tryName(c,G.sel); else setPick(G.pick===c?null:c);
   });
   svg.addEventListener('pointerdown',function(ev){
-    if(!G.on||G.round!==3||G.wait||ev.button>0) return;
-    var n=nodeAt(ev.clientX,ev.clientY); if(!n) return;
-    ev.preventDefault(); G.draw={from:n,x:ev.clientX,y:ev.clientY,ln:null};
+    if(!G.on||G.round!==2||G.wait||G.over||ev.button>0) return;
+    var id=boxAt(ev.clientX,ev.clientY); if(!id) return;
+    ev.preventDefault(); G.draw={from:id,x:ev.clientX,y:ev.clientY,ln:null};
   });
   window.addEventListener('pointermove',function(ev){
-    var d=G.drag, w=G.draw, x=ev.clientX, y=ev.clientY, n;
+    var d=G.drag, w=G.draw, x=ev.clientX, y=ev.clientY, id;
     if(d){
       if(!d.ghost){
         if(Math.abs(x-d.x)+Math.abs(y-d.y)<7) return;      /* a small wobble is still a tap */
         d.ghost=el('div',d.c.textContent,'gghost'+(turned()?' rot':'')); document.body.appendChild(d.ghost); d.c.classList.add('lift'); setPick(null);
       }
-      d.ghost.style.left=x+'px'; d.ghost.style.top=y+'px'; mark(nodeAt(x,y));
+      d.ghost.style.left=x+'px'; d.ghost.style.top=y+'px'; id=boxAt(x,y); mark(id&&!G.named[id]?id:null);
     } else if(w){
       if(!w.ln&&Math.abs(x-w.x)+Math.abs(y-w.y)<7) return;
-      n=nodeAt(x,y); if(n===w.from) n=null;
-      w.ln=line(w.from,n?PIN[n]:toMap(x,y),!!n,w.ln); mark(n);
+      id=boxAt(x,y); if(id===w.from) id=null;
+      w.ln=gline(w.from,toStrip(x,y),id,w.ln); mark(id);
     }
   });
   function drop(ev,cancel){
     var d=G.drag, w=G.draw; if(!d&&!w) return;
-    var n=cancel?null:nodeAt(ev.clientX,ev.clientY);
+    var id=cancel?null:boxAt(ev.clientX,ev.clientY);
     G.drag=G.draw=null; mark(null);
-    if(d&&d.ghost){document.body.removeChild(d.ghost); d.c.classList.remove('lift'); G.dropped=Date.now(); if(n) tryChip(d.c,n);}
+    if(d&&d.ghost){document.body.removeChild(d.ghost); d.c.classList.remove('lift'); G.dropped=Date.now(); if(id) tryName(d.c,id);}
     if(w){
-      if(w.ln) mapg.removeChild(w.ln);
+      if(w.ln) strip.removeChild(w.ln);
       if(cancel) return;
-      if(w.ln&&n&&n!==w.from){gsrc(null); tryArrow(w.from,n);}
-      else if(!w.ln||n===w.from) tap(w.from);
+      if(w.ln&&id&&id!==w.from){payer(null); tryFlow(w.from,id);}
+      else if(!w.ln||id===w.from) tap(w.from);
     }
   }
   window.addEventListener('pointerup',function(ev){drop(ev);});
   window.addEventListener('pointercancel',function(ev){drop(ev,true);});
   /* a drag in progress must not scroll the page under the finger */
   document.addEventListener('touchmove',function(ev){if((G.drag||G.draw)&&ev.cancelable) ev.preventDefault();},{passive:false});
-  document.addEventListener('keydown',function(ev){if(ev.key==='Escape'&&G.on&&!form.open&&!lb.open){setPick(null); gsrc(null);}});
+  document.addEventListener('keydown',function(ev){if(ev.key==='Escape'&&G.on&&!form.open&&!lb.open){setPick(null); payer(null);}});
   flush();      /* a score that could not be sent last time */
   /* the "Turn your phone" hint shows for 2 seconds, then fades out */
   var turn=$('turn');
