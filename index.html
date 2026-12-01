@@ -145,8 +145,7 @@ body{margin:0;background:var(--bg);-webkit-font-smoothing:antialiased}
 @media (max-width:560px){.info li,.info li.go{grid-template-columns:1fr auto;gap:2px 12px}.info li .dd{grid-column:1/-1}}
 @media (prefers-reduced-motion:reduce){.flow .fan{transition:none}.flow .sbox,.flow .sstep,.flow .sarr{transition:none}.flow.all .sret,.flow .sstep.on .sret{animation:none}}
 /* Competition: the flow strip as a puzzle. Its two buttons sit at the right end of the "Click any box" line. While a
-   game is on, a bar above the strip holds the round and the score, the deals of whatever is selected, and the names
-   still to be placed. It scrolls with the page: the strip it works on is right underneath it. */
+   game is on, a bar above the strip holds the round, the score and the names still to be placed. It scrolls with the page: the strip it works on is right underneath it. */
 .gbar{grid-column:3;justify-self:end;display:flex;gap:8px}
 .gbtn,.gx{border-radius:999px;border:1.5px solid #fff;background:transparent;color:#fff;font:600 14px/1.15 var(--font-ui);white-space:nowrap;cursor:pointer;transition:background .2s,color .2s}
 .gbtn{padding:8px 18px}
@@ -162,15 +161,9 @@ body{margin:0;background:var(--bg);-webkit-font-smoothing:antialiased}
 .ghead b{font-size:15px;font-weight:600}
 .gstat{margin-left:auto;color:var(--soft);font-variant-numeric:tabular-nums}
 .gask{margin:4px 0 0;color:var(--soft);font-size:13px}
-/* the deal list is the page's own panel (.info), kept short and scrolled inside itself so the strip stays in view */
-.info.gdeals{position:static;max-width:none;margin:8px 0 0;padding:10px 14px;max-height:228px;overflow-y:auto;overscroll-behavior:contain}
-.info.gdeals:empty{display:none}
-.info.gdeals h2{margin:0 0 6px;font-size:15px}
-.info.gdeals li{padding:5px 0}
-.info.gdeals .note{margin:0}
-.gtray{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:8px 0 0;user-select:none;-webkit-user-select:none}
+.gtray{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:10px 0 2px;user-select:none;-webkit-user-select:none}
 .gtray:empty{display:none}
-.gchip{padding:6px 11px;border-radius:999px;border:1px solid rgba(255,255,255,.55);background:#000;color:#fff;font:600 13px/1 var(--font-ui);white-space:nowrap;cursor:grab;touch-action:none}
+.gchip{padding:11px 18px;border-radius:999px;border:1.5px solid rgba(255,255,255,.6);background:#000;color:#fff;font:600 16px/1 var(--font-ui);white-space:nowrap;cursor:grab;touch-action:none}
 .gchip:hover{border-color:#fff}
 .gchip[aria-pressed=true]{background:#fff;color:#000;border-color:#fff}
 .gchip.lift{opacity:.3}
@@ -179,7 +172,7 @@ body{margin:0;background:var(--bg);-webkit-font-smoothing:antialiased}
 .gnext{padding:7px 16px;border-radius:999px;border:0;background:#fff;color:#000;font:600 13.5px/1.15 var(--font-ui);cursor:pointer}
 .gnext:hover{background:#e9e9e9}
 /* the name being dragged: it rides just above the pointer so a finger does not cover it */
-.gghost{position:fixed;z-index:30;pointer-events:none;transform:translate(-50%,-150%);padding:6px 11px;border-radius:999px;background:#fff;color:#000;font:600 13px/1 var(--font-ui);white-space:nowrap;box-shadow:0 6px 20px rgba(0,0,0,.6)}
+.gghost{position:fixed;z-index:30;pointer-events:none;transform:translate(-50%,-130%);padding:11px 18px;border-radius:999px;background:#fff;color:#000;font:600 16px/1 var(--font-ui);white-space:nowrap;box-shadow:0 6px 20px rgba(0,0,0,.6)}
 .gghost.rot{transform:translate(-50%,-50%) rotate(90deg) translate(0,-100%)}
 @keyframes gno{20%{transform:translateX(-5px)}40%{transform:translateX(5px)}60%{transform:translateX(-3px)}80%{transform:translateX(3px)}}
 @keyframes gfade{0%,55%{opacity:1}100%{opacity:0}}
@@ -193,8 +186,15 @@ body{margin:0;background:var(--bg);-webkit-font-smoothing:antialiased}
 #root.game .sbox.gblank .sh:not(.gqm){visibility:hidden}
 .flow .gqm{fill:rgba(255,255,255,.6)}
 #root.game .sbox.gt rect{fill:rgba(255,255,255,.22);stroke-width:2.6}      /* the box a drag would land on */
-#root.game .sbox.gsrc rect,#root.game .sbox.gbad rect{stroke:var(--ret);stroke-width:2.6}
-#root.g2 .sbox{touch-action:none}      /* arrows are drawn from the boxes, so a finger there must not scroll */
+#root.game .sbox.gbad rect{stroke:var(--ret);stroke-width:2.6}
+#root.g2 .sbox{touch-action:none}      /* arrows are dragged onto the boxes, so a finger there must not scroll */
+/* round 2: the first stretch of each orange arrow, with its label under it; the one being asked about stands out and can be dragged */
+.flow .gstub{opacity:.65;pointer-events:none;transition:opacity .3s}
+.flow .gstub.gact{opacity:1}
+.flow .gstub.gact .sl{fill:#fff;font-weight:600}
+.flow .gstub.gact .sret{animation:march .9s linear infinite}
+.flow .gstub .ghit{fill:transparent;stroke:none}
+.flow .gstub.gact .ghit{pointer-events:all;touch-action:none;cursor:grab}
 .flow .gline{fill:none;stroke:var(--ret);stroke-width:1.6;stroke-dasharray:5 4;pointer-events:none}
 .flow .gline.bad{animation:gfade .5s forwards}
 @media (max-height:520px),(orientation:portrait) and (max-width:700px){
@@ -202,17 +202,14 @@ body{margin:0;background:var(--bg);-webkit-font-smoothing:antialiased}
   .ghead b{font-size:13.5px}
   .gstat{font-size:12.5px}
   .gask{margin-top:2px;font-size:12px}
-  .info.gdeals{margin-top:5px;padding:6px 10px;max-height:100px}
-  .info.gdeals h2{margin-bottom:2px;font-size:13px}
-  .info.gdeals li{padding:4px 0;font-size:12px}
-  .gtray{margin-top:5px;gap:5px}
-  .gchip{padding:5px 9px;font-size:12px}
+  .gtray{margin-top:6px;gap:6px}
+  .gchip,.gghost{padding:9px 14px;font-size:14px}
   dialog.gdlg{padding:14px 18px}
   dialog.gdlg:not(.rot){max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px)}
   dialog.gdlg p{margin-bottom:10px}
   #gform{margin-top:12px}      /* near the top of the screen, clear of the phone's keyboard */
 }
-@media (prefers-reduced-motion:reduce){.gchip.bad{animation:none}#root.game .sstep.gput .sret{animation:none}}
+@media (prefers-reduced-motion:reduce){.gchip.bad{animation:none}#root.game .sstep.gput .sret,.flow .gstub.gact .sret{animation:none}.flow .gstub{transition:none}}
 /* The sign-up form and the leaderboard are dialogs on top of the page. The form always stands upright, the way the
    phone's keyboard does; the leaderboard is turned with the page on a phone held upright (.rot). */
 .gdlg{width:min(420px,calc(100vw - 32px));max-height:calc(100vh - 32px);max-height:calc(100dvh - 32px);padding:20px 22px 18px;border:1px solid rgba(255,255,255,.55);border-radius:14px;background:#000;color:#fff;font:14px/1.45 var(--font-ui);overflow:auto}
@@ -279,7 +276,6 @@ body{margin:0;background:var(--bg);-webkit-font-smoothing:antialiased}
 <div id="ghud" class="ghud" hidden><div>
 <div class="ghead"><b id="gtitle"></b><span id="gstat" class="gstat"></span><button id="gexit" class="gx" type="button">Exit</button></div>
 <p id="gask" class="gask" aria-live="polite"></p>
-<div id="gdeals" class="info gdeals"></div>
 <div id="gtray" class="gtray"></div>
 </div></div>
 <div class="wrap flow" id="root">
@@ -340,7 +336,7 @@ body{margin:0;background:var(--bg);-webkit-font-smoothing:antialiased}
 <dialog id="gform" class="gdlg" aria-labelledby="gformh">
 <form id="gformf" novalidate>
 <h2 id="gformh">Enter the competition</h2>
-<p>Rebuild the financing flow from its deals: name each box, then put the orange arrows back. Your name, X handle and score are shown publicly on the leaderboard.</p>
+<p>Rebuild the financing flow from the map: name each box, then find where each orange arrow ends. Your name, X handle and score are shown publicly on the leaderboard.</p>
 <label for="gname">Name</label>
 <input id="gname" type="text" maxlength="24" autocomplete="nickname" enterkeyhint="go" aria-describedby="gerr">
 <label for="gx">X handle <i>(optional)</i></label>
@@ -585,18 +581,19 @@ body{margin:0;background:var(--bg);-webkit-font-smoothing:antialiased}
   if(window.ResizeObserver) new ResizeObserver(placeFlags).observe(svg);
   /* ---- Competition ----
      The financing flow as a puzzle. One box of the strip keeps its name; the others are blank and the four orange
-     arrows are gone. The clues are what the page already shows for a box or an arrow: its deals, and its places and
-     money on the map.
-     Round 1: the player selects a blank box, reads its deals and the map, and puts the right name on it (drag a name
-     onto a box, or select the box and click the name).
-     Round 2: one orange arrow at a time, the deals behind it are listed and its money is lit on the map; the player
-     draws it from the box that pays to the box that is paid (drag, or click one box and then the other).
+     arrows are gone. The clue is the map: it lights up for a box or an arrow the way it does on the normal page, with
+     its places, its money and the moving dots. No deals are listed.
+     Round 1: the player selects a blank box, reads the map, and puts the right name on it (drag a name
+     onto a box, or select the box and click the name). The three money boxes on the left are one group: any of their
+     three names is right on any of the three, and the box then is the one it was named (see tryName).
+     Round 2: each orange arrow shows only its first stretch, out of the box that pays, with its label. One at a time,
+     an arrow's money is lit on the map and the player finds where it ends (click that box, or drag the arrow to it).
      A right answer scores 10 and a wrong one costs 3. The leaderboard service checks scores against the same numbers
      (MAX_SCORE and MISS_COST in leaderboard/server.js), so change them together. */
-  var BOXES=Object.keys(BOX), GIVEN='b-gpu', FLOWS=['sr-cust','sr-comp','sr-debt','sr-coup'];
-  /* who pays whom on each orange arrow; any listed payer to any listed receiver is right */
+  var BOXES=Object.keys(BOX), GIVEN='b-gpu', ANY=['b-ins','b-bond','b-eq'], FLOWS=['sr-cust','sr-comp','sr-debt','sr-coup'];
+  /* who pays whom on each orange arrow: any listed receiver is a right end; the payers are where it starts, so they are not answers */
   var PAY={'sr-cust':[['b-solved'],['b-labs']],'sr-comp':[['b-labs'],['b-hyp','b-neo']],'sr-debt':[['b-hyp','b-neo'],['b-debt']],'sr-coup':[['b-debt'],['b-ins','b-bond','b-eq']]};
-  var strip=$('strip'), hud=$('ghud'), tray=$('gtray'), deals=$('gdeals'), G={on:false}, MID={}, HALF={};
+  var strip=$('strip'), hud=$('ghud'), tray=$('gtray'), G={on:false}, MID={}, HALF={};
   BOXES.forEach(function(id){
     var r=$(id).querySelector('rect'), w=+r.getAttribute('width'), h=+r.getAttribute('height');
     MID[id]=[+r.getAttribute('x')+w/2,+r.getAttribute('y')+h/2]; HALF[id]=[w/2,h/2];      /* centre and half-size, in the strip's own units */
@@ -633,7 +630,6 @@ body{margin:0;background:var(--bg);-webkit-font-smoothing:antialiased}
   }
   function setPick(c){if(G.pick) G.pick.setAttribute('aria-pressed','false'); G.pick=c||null; if(c) c.setAttribute('aria-pressed','true');}
   function mark(id){if(G.mark===id) return; if(G.mark) $(G.mark).classList.remove('gt'); G.mark=id||null; if(id) $(id).classList.add('gt');}
-  function payer(id){if(G.src) $(G.src).classList.remove('gsrc'); G.src=id||null; if(id) $(id).classList.add('gsrc');}
   function flash(x,cls){x.classList.add(cls); setTimeout(function(){x.classList.remove(cls);},450);}
   function good(id){
     G.right++; G.left--; tally();
@@ -644,18 +640,6 @@ body{margin:0;background:var(--bg);-webkit-font-smoothing:antialiased}
   function bad(){G.miss++; tally();}
   /* the score is worked out from the two counts, so a miss made while the score is still 0 is paid for later */
   function tally(){G.score=Math.max(0,10*G.right-3*G.miss); stat();}
-  /* the clue panel in the bar: a heading, then the same deal rows the page lists for a box or an arrow */
-  function showDeals(title,head,rows,note){
-    deals.textContent=''; deals.appendChild(el('h2',title));
-    if(rows.length) deals.appendChild(dealList(head,rows));
-    if(note) deals.appendChild(el('p',note,'note'));
-    deals.scrollTop=0;
-  }
-  function dealsOf(arcs){      /* the deals behind a set of map arrows, each once, newest first */
-    var seen={}, rows=[];
-    arcs.forEach(function(k){ARC[k].deals.forEach(function(r){if(!seen[r[1]]){seen[r[1]]=1; rows.push(r);}});});
-    return rows.sort(function(a,b){return when(b[0])-when(a[0]);});
-  }
   /* light the map the way a click on the normal page does: these arrows, their places and totals, and the moving dots */
   function light(arcs,nodes,ses,fan,waves){
     reset(); root.classList.add('focus'); nodes=nodes.slice();
@@ -665,13 +649,12 @@ body{margin:0;background:var(--bg);-webkit-font-smoothing:antialiased}
     nodes.forEach(function(n){$('n-'+n).classList.add('on');});
     if(motion) stream(arcs.concat(fan).concat(ses),waves,gen);
   }
-  /* round 1: select a box to see its deals and its map; a blank box does not say which box it is */
+  /* round 1: select a box to see its map; a blank box does not say which box it is */
   function look(id){
-    var b=BOX[id], ses=[];
+    var w=G.who[id], b=BOX[w], ses=[];      /* w: the box this one stands for (itself, except among the three money boxes) */
     for(var k in SE) if(k.indexOf('srp-')!==0&&SE[k].indexOf(id)>=0) ses.push(k);      /* the white arrows in and out of it; never an orange one */
-    light(b.arcs,id==='b-solved'?Object.keys(INFO):b.places,ses,b.fan||[],{});
+    light(b.arcs,w==='b-solved'?Object.keys(INFO):b.places,ses,b.fan||[],{});
     G.sel=id; $(id).classList.add('sel'); $(id).setAttribute('aria-pressed','true');
-    showDeals(G.named[id]?b.n:'Which box made these deals?','Recent major deals',DEALS[id]||[]);
   }
   function blankBox(id,i){
     var g=$(id), q=document.createElementNS(NS,'text');
@@ -680,60 +663,82 @@ body{margin:0;background:var(--bg);-webkit-font-smoothing:antialiased}
     q.textContent='?'; g.appendChild(q);
   }
   function nameBox(id){
-    var g=$(id), q=g.querySelector('.gqm');
-    G.named[id]=true; g.classList.remove('gblank'); if(q) g.removeChild(q); g.setAttribute('aria-label',BOX[id].n);
+    var g=$(id), q=g.querySelector('.gqm'), n=BOX[G.who[id]].n;
+    G.named[id]=true; g.classList.remove('gblank'); if(q) g.removeChild(q); g.setAttribute('aria-label',n);
+    if(G.who[id]!==id) g.querySelector('.sh').textContent=n;      /* a money box that was given another money box's name */
   }
   function tryName(c,id){
     if(G.pick===c) setPick(null);
     if(G.named[id]) return;
-    if(BOX[id].n!==c.textContent){bad(); flash(c,'bad'); flash($(id),'gbad'); return;}
+    var k=BOXES.filter(function(b){return BOX[b].n===c.textContent;})[0], s=null;
+    if(G.who[id]!==k){
+      if(ANY.indexOf(id)<0||ANY.indexOf(k)<0){bad(); flash(c,'bad'); flash($(id),'gbad'); return;}
+      /* Insurers, Bonds and loans and Equity, vendors all feed the same box, so their order does not matter: the box
+         takes the name it is given, with that name's places and money on the map, and the blank box that stood for that name takes
+         over what this one stood for */
+      s=ANY.filter(function(b){return G.who[b]===k;})[0]; G.who[s]=G.who[id]; G.who[id]=k;
+    }
     nameBox(id); tray.removeChild(c); good(id);
     if(!G.left){look(id); roundDone(); return;}
+    if(s&&G.sel===s){look(s); return;}      /* the selected blank box now stands for another one: show that one's map */
     if(G.sel!==id) return;
-    /* the selected box is answered: move on to the next blank one, so its deals are up straight away */
+    /* the selected box is answered: move on to the next blank one, so its map is up straight away */
     for(var i=1, at=BOXES.indexOf(id);i<BOXES.length;i++){var n=BOXES[(at+i)%BOXES.length]; if(!G.named[n]){look(n); break;}}
   }
-  /* round 2: an orange guide line from one box towards a point, or up to the edge of the box it would land on */
+  /* round 2: the start of every orange arrow. Each one leaves the bottom of its box, drops to the return line and
+     turns left; the stub is that drop and the first STUB units of the turn, and TIP is where it stops. */
+  var TIP={}, STUB=26;
+  function stubs(){
+    FLOWS.forEach(function(f){
+      var m=$(STEP[f].se[0]).getAttribute('d').match(/^M([\d.]+) ([\d.]+)V([\d.]+)/), x=+m[1], y=+m[2], b=+m[3],
+          g=document.createElementNS(NS,'g'), h=document.createElementNS(NS,'rect'), p=document.createElementNS(NS,'path'), t=document.createElementNS(NS,'text');
+      TIP[f]=[x-STUB,b]; g.id='gs-'+f; g.setAttribute('class','gstub');
+      h.setAttribute('class','ghit'); h.setAttribute('x',x-124); h.setAttribute('y',y); h.setAttribute('width',136); h.setAttribute('height',b-y+28);      /* something to take hold of */
+      p.setAttribute('class','ret sret'); p.setAttribute('style','stroke-dasharray:5 4;--p:9px'); p.setAttribute('d','M'+x+' '+y+'V'+b+'H'+(x-STUB));
+      t.setAttribute('class','sl'); t.setAttribute('x',x+4); t.setAttribute('y',b+17); t.setAttribute('text-anchor','end'); t.setAttribute('dominant-baseline','central'); t.textContent=STEP[f].n;
+      g.appendChild(h); g.appendChild(p); g.appendChild(t); strip.appendChild(g);
+    });
+  }
+  /* an orange guide line that carries an arrow on from its stub: to a point, or up to the edge of the box it would land on */
   function edge(id,p){      /* where the line from this box's centre towards p leaves the box */
     var A=MID[id], dx=p[0]-A[0], dy=p[1]-A[1], t=Math.min(1,HALF[id][0]/(Math.abs(dx)||1e-9),HALF[id][1]/(Math.abs(dy)||1e-9));
     return [A[0]+dx*t,A[1]+dy*t];
   }
-  function gline(a,p,over,ln){
-    var from=edge(a,over?MID[over]:p), to=over?edge(over,MID[a]):p;
+  function gline(f,p,over,ln){
+    var from=TIP[f], to=over?edge(over,from):p;
     if(!ln){ln=document.createElementNS(NS,'line'); ln.setAttribute('class','gline'); ln.setAttribute('marker-end','url(#smk2)'); strip.appendChild(ln);}
     ln.setAttribute('x1',from[0]); ln.setAttribute('y1',from[1]); ln.setAttribute('x2',to[0]); ln.setAttribute('y2',to[1]);
     return ln;
   }
   function flowStart(){
     var f=G.flows[G.fi], s=STEP[f];
-    G.wait=false; payer(null);
+    G.wait=false; $('gs-'+f).classList.add('gact');
     light(s.arcs,s.wave?Object.keys(INFO):[],[],s.fan||[],{inn:s.wave==='in'});
-    showDeals(s.n,'Deals behind this arrow',dealsOf(s.arcs),s.note);
-    say('Round 2 of 2 \u00b7 Put the orange arrows back',s.n+': draw the arrow from the box that pays to the box that is paid. Drag from one box to the other, or click one and then the other.');
+    say('Round 2 of 2 \u00b7 Finish the orange arrows',s.n+': only the start of this orange arrow is shown. Click the box where it ends, or drag the arrow to it.');
     stat();
   }
-  function tryFlow(a,b){
-    var f=G.flows[G.fi], me=G;
-    if(PAY[f][0].indexOf(a)<0||PAY[f][1].indexOf(b)<0){
-      bad(); var ln=gline(a,null,b); ln.setAttribute('class','gline bad');
+  function tryFlow(b){
+    var f=G.flows[G.fi], me=G, st=$('gs-'+f);
+    if(PAY[f][0].indexOf(b)>=0) return;      /* a box it starts from */
+    if(PAY[f][1].indexOf(b)<0){
+      bad(); flash($(b),'gbad'); var ln=gline(f,null,b); ln.setAttribute('class','gline bad');
       setTimeout(function(){if(ln.parentNode) ln.parentNode.removeChild(ln);},520); return;
     }
-    $(f).classList.add('gput'); good(b); G.wait=true;
+    st.parentNode.removeChild(st); $(f).classList.add('gput'); good(b); G.wait=true;      /* the whole arrow, with its label, takes the stub's place */
     if(G.fi+1>=G.flows.length){roundDone(); return;}
     setTimeout(function(){if(G!==me) return; G.fi++; flowStart();},motion?800:300);
   }
-  function tap(id){if(G.src&&G.src!==id){var a=G.src; payer(null); tryFlow(a,id);} else payer(G.src===id?null:id);}
   function round(r){
     G.round=r; G.wait=false; root.classList.remove('g1','g2'); root.classList.add('g'+r); tray.textContent=''; setPick(null);
     if(r===1){
       var names=BOXES.filter(function(id){return !G.named[id];}).map(function(id){return BOX[id].n;});
       G.unit='boxes'; G.total=G.left=names.length; G.max+=10*names.length;
       shuffle(names).forEach(function(n){var c=el('button',n,'gchip'); c.type='button'; c.setAttribute('aria-pressed','false'); tray.appendChild(c);});
-      say('Round 1 of 2 \u00b7 Name the boxes','Click a blank box to see its deals and its places on the map. Then drag its name onto it, or click the name.');
+      say('Round 1 of 2 \u00b7 Name the boxes','Click a blank box to see its places and money on the map. Then drag its name onto it, or click the name.');
       look(GIVEN);
     } else {
       G.unit='arrows'; G.flows=shuffle(FLOWS.slice()); G.fi=0; G.total=G.left=G.flows.length; G.max+=10*G.flows.length; G.sel=null;
-      flowStart();
+      stubs(); flowStart();
     }
     G.t0=performance.now(); stat();
   }
@@ -744,7 +749,7 @@ body{margin:0;background:var(--bg);-webkit-font-smoothing:antialiased}
     var b=el('button','Next round','gnext'); b.type='button'; b.addEventListener('click',function(){round(G.round+1);}); tray.appendChild(b); b.focus({preventScroll:true});
   }
   function finish(){
-    G.over=true; root.classList.remove('g1','g2'); payer(null); deals.textContent='';
+    G.over=true; root.classList.remove('g1','g2');
     resume();      /* the whole flow and map again, running */
     var me=G, e=P?{n:P.n,x:P.x,s:G.score,t:Math.round(G.t),k:G.miss,d:Date.now()}:null,
         text=(P?P.n+', you':'You')+' scored '+G.score+' of '+G.max+' in '+mmss(G.t)+', with '+G.miss+(G.miss===1?' miss.':' misses.');
@@ -862,21 +867,22 @@ body{margin:0;background:var(--bg);-webkit-font-smoothing:antialiased}
   function clean(){
     if(G.timer) clearInterval(G.timer);
     if(G.drag&&G.drag.ghost&&G.drag.ghost.parentNode) document.body.removeChild(G.drag.ghost);
-    tray.textContent=''; deals.textContent='';
-    each('.gline,.gqm,#strip .ring',function(x){x.parentNode.removeChild(x);});
+    tray.textContent='';
+    each('.gline,.gqm,.gstub,#strip .ring',function(x){x.parentNode.removeChild(x);});
     BOXES.forEach(function(id){
-      var g=$(id); g.classList.remove('gblank','gt','gsrc','gbad');
+      var g=$(id); g.classList.remove('gblank','gt','gbad');
       if(g.hasAttribute('data-al')){g.setAttribute('aria-label',g.getAttribute('data-al')); g.removeAttribute('data-al');}
     });
+    ANY.forEach(function(id){$(id).querySelector('.sh').textContent=BOX[id].n;});
     FLOWS.forEach(function(f){$(f).classList.remove('gput');});
     root.classList.remove('game','g1','g2');
   }
   function enter(){
     if(G.on) clean();
-    G={on:true,over:false,wait:false,round:0,score:0,right:0,miss:0,max:0,t:0,t0:null,total:0,left:0,unit:'',named:{},sel:null,pick:null,mark:null,src:null,drag:null,draw:null,dropped:0,flows:[],fi:0,timer:0};
+    G={on:true,over:false,wait:false,round:0,score:0,right:0,miss:0,max:0,t:0,t0:null,total:0,left:0,unit:'',named:{},who:{},sel:null,pick:null,mark:null,drag:null,draw:null,dropped:0,flows:[],fi:0,timer:0};
     root.classList.add('game'); hud.hidden=false; $('gexit').textContent='Exit';
     BOXES.forEach(function(id,i){
-      var g=$(id); g.setAttribute('data-al',g.getAttribute('aria-label'));
+      var g=$(id); g.setAttribute('data-al',g.getAttribute('aria-label')); G.who[id]=id;
       if(id===GIVEN) G.named[id]=true; else blankBox(id,i);
     });
     G.timer=setInterval(stat,1000);
@@ -890,7 +896,7 @@ body{margin:0;background:var(--bg);-webkit-font-smoothing:antialiased}
   }
   /* clicks and keys on the strip during a game (wired from the diagram's own click and keydown listeners above) */
   function gclick(ev){
-    if(G.wait||G.over||G.round!==1) return;      /* round 2 is handled where the pointer is released, below */
+    if(G.wait||G.over||G.round!==1) return;      /* round 2 is answered where the pointer is released, below */
     var id=boxAt(ev.clientX,ev.clientY); if(!id) return;
     if(G.pick&&!G.named[id]) tryName(G.pick,id); else look(id);
   }
@@ -898,7 +904,7 @@ body{margin:0;background:var(--bg);-webkit-font-smoothing:antialiased}
     var g=ev.target.closest&&ev.target.closest('.sbox');
     if(!g||G.wait||G.over||(ev.key!=='Enter'&&ev.key!==' ')) return;
     ev.preventDefault();
-    if(G.round===2) tap(g.id); else if(G.pick&&!G.named[g.id]) tryName(G.pick,g.id); else look(g.id);
+    if(G.round===2) tryFlow(g.id); else if(G.pick&&!G.named[g.id]) tryName(G.pick,g.id); else look(g.id);
   }
   $('genter').addEventListener('click',openForm);
   $('gexit').addEventListener('click',leave);
@@ -914,8 +920,8 @@ body{margin:0;background:var(--bg);-webkit-font-smoothing:antialiased}
   });
   svg.addEventListener('pointerdown',function(ev){
     if(!G.on||G.round!==2||G.wait||G.over||ev.button>0) return;
-    var id=boxAt(ev.clientX,ev.clientY); if(!id) return;
-    ev.preventDefault(); G.draw={from:id,x:ev.clientX,y:ev.clientY,ln:null};
+    if(!boxAt(ev.clientX,ev.clientY)&&!(ev.target.closest&&ev.target.closest('.gstub.gact'))) return;      /* on a box, or on the arrow's stub */
+    ev.preventDefault(); G.draw={f:G.flows[G.fi],x:ev.clientX,y:ev.clientY,ln:null};
   });
   window.addEventListener('pointermove',function(ev){
     var d=G.drag, w=G.draw, x=ev.clientX, y=ev.clientY, id;
@@ -927,8 +933,8 @@ body{margin:0;background:var(--bg);-webkit-font-smoothing:antialiased}
       d.ghost.style.left=x+'px'; d.ghost.style.top=y+'px'; id=boxAt(x,y); mark(id&&!G.named[id]?id:null);
     } else if(w){
       if(!w.ln&&Math.abs(x-w.x)+Math.abs(y-w.y)<7) return;
-      id=boxAt(x,y); if(id===w.from) id=null;
-      w.ln=gline(w.from,toStrip(x,y),id,w.ln); mark(id);
+      id=boxAt(x,y); if(id&&PAY[w.f][0].indexOf(id)>=0) id=null;      /* not back onto a box it starts from */
+      w.ln=gline(w.f,toStrip(x,y),id,w.ln); mark(id);
     }
   });
   function drop(ev,cancel){
@@ -938,16 +944,14 @@ body{margin:0;background:var(--bg);-webkit-font-smoothing:antialiased}
     if(d&&d.ghost){document.body.removeChild(d.ghost); d.c.classList.remove('lift'); G.dropped=Date.now(); if(id) tryName(d.c,id);}
     if(w){
       if(w.ln) strip.removeChild(w.ln);
-      if(cancel) return;
-      if(w.ln&&id&&id!==w.from){payer(null); tryFlow(w.from,id);}
-      else if(!w.ln||id===w.from) tap(w.from);
+      if(id&&!G.wait&&!G.over) tryFlow(id);      /* a click on a box and a drag released on one answer alike */
     }
   }
   window.addEventListener('pointerup',function(ev){drop(ev);});
   window.addEventListener('pointercancel',function(ev){drop(ev,true);});
   /* a drag in progress must not scroll the page under the finger */
   document.addEventListener('touchmove',function(ev){if((G.drag||G.draw)&&ev.cancelable) ev.preventDefault();},{passive:false});
-  document.addEventListener('keydown',function(ev){if(ev.key==='Escape'&&G.on&&!form.open&&!lb.open){setPick(null); payer(null);}});
+  document.addEventListener('keydown',function(ev){if(ev.key==='Escape'&&G.on&&!form.open&&!lb.open) setPick(null);});
   flush();      /* a score that could not be sent last time */
   /* the "Turn your phone" hint shows for 2 seconds, then fades out */
   var turn=$('turn');
