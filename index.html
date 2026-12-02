@@ -116,6 +116,12 @@ body{margin:0;background:var(--bg);-webkit-font-smoothing:antialiased}
 .hint span{display:inline-block;animation:hintpulse 1.5s ease-in-out infinite}
 .flow .hint svg{display:block;width:11px;min-width:0;height:14px;margin:4px auto 0;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}      /* small down arrow; sized here because .flow svg is the big diagram */
 .flow.focus .hint{visibility:hidden}
+#root.bo-ready .hint{visibility:hidden}      /* in Build out the invitation sits on the map, above one of the clusters */
+.flow .bo-hint{transform-box:fill-box;transform-origin:center;animation:hintpulse 1.5s ease-in-out infinite}
+.flow .bo-hint text{font:600 12.5px var(--font-ui);fill:#fff}
+.flow .bo-hint path{fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#root.bo-focus .bo-hint{visibility:hidden}
+@media (prefers-reduced-motion:reduce){.flow .bo-hint{animation:none}}
 @keyframes hintpulse{0%,100%{opacity:.45;transform:scale(1)}50%{opacity:1;transform:scale(1.1)}}
 @media (prefers-reduced-motion:reduce){.hint span{animation:none}}
 .stage{position:relative;min-width:860px}
@@ -144,17 +150,25 @@ body{margin:0;background:var(--bg);-webkit-font-smoothing:antialiased}
 .info dl{margin:0 0 4px}
 @media (max-width:560px){.info li,.info li.go{grid-template-columns:1fr auto;gap:2px 12px}.info li .dd{grid-column:1/-1}}
 @media (prefers-reduced-motion:reduce){.flow .fan{transition:none}.flow .sbox,.flow .sstep,.flow .sarr{transition:none}.flow.all .sret,.flow .sstep.on .sret{animation:none}}
-/* The view switch: two boxes at the left end of the top line. "Transactions" is the flow and its money on the map;
-   "Build out" is how far each AI data center cluster has been built. */
-.vsw{grid-column:1;justify-self:start;display:flex;gap:6px}
+/* The view switch: two stacked choices on the map's left edge, between the Seattle area and the Bay Area. "Transactions" is the flow
+   and its money on the map; "Build out" is how far each AI data center cluster has been built. Placed in map units (cqw of the stage,
+   which is the map's width), so it stays in that gap at any size. */
+.stage{container-type:inline-size}
+.vsw{position:absolute;left:2.5cqw;top:30.7cqw;transform:translateY(-50%);z-index:5;display:flex;flex-direction:column;align-items:stretch;gap:6px}
+.vsw-l{margin:0 0 1px 2px;font:600 11px/1 var(--font-ui);letter-spacing:.08em;text-transform:uppercase;color:var(--soft)}
+.vsw .vbtn{display:flex;align-items:center;gap:8px;text-align:left}
+.vsw .vbtn::before{content:"";flex:none;box-sizing:border-box;width:11px;height:11px;border-radius:50%;border:1.5px solid currentColor}
+.vsw .vbtn[aria-pressed=true]::before{background:currentColor;box-shadow:inset 0 0 0 2px #fff}
+.vsw .vbtn[aria-pressed=true]{cursor:default}
+#root.game .vsw{display:none}
 .vbtn{padding:8px 14px;border-radius:6px;border:1.5px solid #fff;background:#000;color:#fff;font:600 14px/1.15 var(--font-ui);white-space:nowrap;cursor:pointer;transition:background .2s,color .2s}
 .vbtn:hover{background:rgba(255,255,255,.16)}
 .vbtn[aria-pressed=true]{background:#fff;color:#000}
 .vbtn:focus-visible{outline:2px solid #fff;outline-offset:3px}
 /* Build out: the same map at the same size, with the money and the arrows giving way to the data centers still being
    built. Under each cluster's name, the money line becomes a digger with the share built so far and the company line
-   its megawatts. Finished clusters are left off. The strip stays in place, faded: it belongs to the transactions. */
-#root.bo #strip{opacity:.3;pointer-events:none}
+   its megawatts. Finished clusters are left off. The strip stays in place as it is, though only the transactions use its boxes. */
+#root.bo #strip{pointer-events:none}
 #root.bo #arcs,#root.bo #fan,#root.bo #hits,#root.bo .wave,#root.bo .node:not(.site){display:none}
 #root.bo .lg,#root.bo .lg-m,#root.bo .lg-c,#root.bo .lg-s,#root.bo .lg-f,#root.bo .lg-r{display:none}
 #root.bo .node.site .am,#root.bo .node.site .ts{display:none}
@@ -319,10 +333,10 @@ a.gbtn,a.gx{display:inline-block;text-decoration:none}
 </div></div>
 <div class="wrap flow" id="root">
 <div class="gtop">
-<div class="vsw" role="group" aria-label="What the map shows"><button id="v-tx" class="vbtn" type="button" aria-pressed="true">Transactions</button><button id="v-bo" class="vbtn" type="button" aria-pressed="false">Build out</button></div>
 <div class="hint"><span>Click any box<svg viewBox="0 0 12 15" width="11" height="14" aria-hidden="true"><path d="M6 1v12M1.500 8.500L6 13l4.500-4.500"/></svg></span></div>
 </div>
 <div class="stage">
+<div class="vsw" role="group" aria-labelledby="vsw-l"><span id="vsw-l" class="vsw-l">Switch view</span><button id="v-tx" class="vbtn" type="button" aria-pressed="true">Transactions</button><button id="v-bo" class="vbtn" type="button" aria-pressed="false">Build out</button></div>
 <svg id="map" viewBox="0 0 1210 925" role="img" aria-labelledby="mt md">
 <title id="mt">GPU financing: the flow and the map together</title>
 <desc id="md">A dotted map of the lower 48 states. Money sits in New York, Des Moines, Houston and Newport Beach. Cloud and AI companies sit in the Seattle area and the Bay Area. Data centers sit in Memphis, Abilene, Richland Parish, New Carlisle, Mount Pleasant, Ellendale and Northern Virginia. Solid white arrows show funding, the money and compute moving forward; dashed orange arrows show repayment, the cash coming back. Each arrow is as wide as the money it carries, on a square-root scale, from about $170 million to $443 billion. Each place is a button that lists its companies, and each arrow is a button that lists the deals behind it. Under the map, the financing flow is drawn as a strip of eleven boxes in order, from insurers to agentic work; each box is a button that lights up its places on the map and lists its recent major deals.</desc>
@@ -618,7 +632,7 @@ a.gbtn,a.gx{display:inline-block;text-decoration:none}
      tracker of AI data centers (CC BY), pulled once into data/datacenters.json. Readiness is the IT power online today
      as a share of the furthest-future capacity Epoch AI projects for the site. */
   var DCNODE={memphis:'mem',abilene:'abi',richland_parish:'ric',new_carlisle:'ncl',mount_pleasant:'mtp',ellendale:'ell',northern_virginia:'nva'};
-  var BOSHORT={nva:'N. Virginia',ric:'Richland',mtp:'Mt. Pleasant'};
+  var BOSHORT={nva:'N. Virginia',ric:'Richland',mtp:'Mt. Pleasant'}, BOHINT='mtp';
   var LOGO={SpaceXAI:'spacexai',Meta:'meta',Amazon:'amazon',Microsoft:'microsoft',CoreWeave:'coreweave',Google:'google'}, LS=15;
   var STAGE={complete:'Complete',ramping:'Ramping up',under_construction:'Under construction'}, MN=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
   var BO=false, DC=null, DCN={}, BOE={}, boSel=null, boWait=null, boGen=0, DGS=1.4, DGW=31*1.4, BOSRC='https://epoch.ai/data/ai-data-centers';
@@ -694,7 +708,12 @@ a.gbtn,a.gx{display:inline-block;text-decoration:none}
         if(e.own.firstChild) e.own.appendChild(document.createTextNode(' \u00b7 '));
         e.own.appendChild(svgEl('tspan',E[a][1]===n?'i':'r')).textContent=t; io.push(t);
       });
-      [e.dig,e.eta,e.mw,e.own,e.logo].forEach(function(x){if(x) b.appendChild(x);});
+      if(n===BOHINT){
+        e.hint=svgEl('g','bo-hint');
+        e.hint.appendChild(svgEl('text',null,{'dominant-baseline':'central','text-anchor':'middle'})).textContent='Click any data center';
+        e.hint.appendChild(svgEl('path',null,{d:'M6 1v12M1.5 8.5L6 13l4.5-4.5'}));
+      }
+      [e.dig,e.eta,e.mw,e.own,e.logo,e.hint].forEach(function(x){if(x) b.appendChild(x);});
       g.appendChild(b); BOE[n]=e;
       g.setAttribute('data-bo',INFO[n][0]+': '+(c.readiness_pct==null?'readiness unknown':Math.round(c.readiness_pct)+'% built')+', '+mw(c.it_power_mw_current)+' of '+mw(c.it_power_mw_target)+' MW, '+boEta(c.target_date,true)+(c.owner?', owned by '+c.owner:'')+(io.length?', '+io.join(', '):''));
     });
@@ -706,6 +725,12 @@ a.gbtn,a.gx{display:inline-block;text-decoration:none}
   function boMarks(n,f,fx,w,anc){
     var e=BOE[n], cy=+e.th.getAttribute('y');
     if(e.logo){e.logo.setAttribute('x',(anc==='end'?fx:fx+w-LS).toFixed(1)); e.logo.setAttribute('y',(cy-LS/2).toFixed(1)); e.logo.removeAttribute('display');}
+    if(e.hint){
+      var bb=e.th.getBBox(), l=e.logo?Math.min(bb.x,+e.logo.getAttribute('x')):bb.x, r=Math.max(bb.x+bb.width,e.logo?+e.logo.getAttribute('x')+LS:0);
+      var hx=(l+r)/2, t=e.hint.firstChild;
+      t.setAttribute('x',hx.toFixed(1)); t.setAttribute('y',(cy-72).toFixed(1));
+      e.hint.lastChild.setAttribute('transform','translate('+(hx-5.5).toFixed(1)+' '+(cy-62).toFixed(1)+') scale(.92 .93)');
+    }
   }
   /* place the diggers next to their stacked numbers; text has to be on screen to be measured, so this runs while the view is up */
   function boLayout(){
@@ -781,7 +806,7 @@ a.gbtn,a.gx{display:inline-block;text-decoration:none}
     BO=on; $('v-tx').setAttribute('aria-pressed',String(!on)); $('v-bo').setAttribute('aria-pressed',String(on));
     history.replaceState(null,'',location.pathname+location.search+(on?'#build-out':''));
     if(!on){
-      boGen++; boPick(null); root.classList.remove('bo'); hintTx.nodeValue=HINT; if(arrBox) arrBox.hidden=true;
+      boGen++; boPick(null); root.classList.remove('bo','bo-ready'); hintTx.nodeValue=HINT; if(arrBox) arrBox.hidden=true;
       Object.keys(BOE).forEach(function(n){$('n-'+n).setAttribute('aria-label',$('n-'+n).getAttribute('data-al-tx'));});
       boNames(false); placeFlags(); resume(); return;
     }
@@ -790,7 +815,7 @@ a.gbtn,a.gx{display:inline-block;text-decoration:none}
     boLoad(function(){
       if(!BO) return;
       if(!DC){hintTx.nodeValue='The build-out data could not be loaded'; return;}
-      hintTx.nodeValue='Click any data center';
+      hintTx.nodeValue='Click any data center'; root.classList.add('bo-ready');
       Object.keys(BOE).forEach(function(n){var g=$('n-'+n); if(!g.hasAttribute('data-al-tx')) g.setAttribute('data-al-tx',g.getAttribute('aria-label')); g.setAttribute('aria-label',g.getAttribute('data-bo'));});
       boNames(true); boShift(); boLayout(); boPlay(); boStream(); if(arrBox) arrBox.hidden=false;
     });
