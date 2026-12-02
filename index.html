@@ -118,7 +118,7 @@ body{margin:0;background:var(--bg);-webkit-font-smoothing:antialiased}
 .flow.focus .hint{visibility:hidden}
 #root.bo-ready .hint{visibility:hidden}      /* in Build out the invitation sits on the map, above one of the clusters */
 .flow .bo-hint{transform-box:fill-box;transform-origin:center;animation:hintpulse 1.5s ease-in-out infinite}
-.flow .bo-hint text{font:600 12.5px var(--font-ui);fill:#fff}
+.flow .bo-hint text{font:600 18px var(--font-ui);fill:#fff}
 .flow .bo-hint path{fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 #root.bo-focus .bo-hint{visibility:hidden}
 @media (prefers-reduced-motion:reduce){.flow .bo-hint{animation:none}}
@@ -154,10 +154,9 @@ body{margin:0;background:var(--bg);-webkit-font-smoothing:antialiased}
    and its money on the map; "Build out" is how far each AI data center cluster has been built. Placed in map units (cqw of the stage,
    which is the map's width), so it stays in that gap at any size. */
 .stage{container-type:inline-size}
-.vsw{position:absolute;left:2.5cqw;top:30.7cqw;transform:translateY(-50%);z-index:5;display:flex;flex-direction:column;align-items:stretch;gap:6px}
-.vsw-l{margin:0 0 1px 2px;font:600 11px/1 var(--font-ui);letter-spacing:.08em;text-transform:uppercase;color:var(--soft)}
-.vsw .vbtn{display:flex;align-items:center;gap:8px;text-align:left}
-.vsw .vbtn::before{content:"";flex:none;box-sizing:border-box;width:11px;height:11px;border-radius:50%;border:1.5px solid currentColor}
+.vsw{position:absolute;left:2.5cqw;top:30.7cqw;transform:translateY(-50%);z-index:5;display:flex;flex-direction:column;align-items:stretch;gap:5px}
+.vsw .vbtn{display:flex;align-items:center;gap:7px;padding:5px 10px;font-size:12.5px;text-align:left}
+.vsw .vbtn::before{content:"";flex:none;box-sizing:border-box;width:10px;height:10px;border-radius:50%;border:1.5px solid currentColor}
 .vsw .vbtn[aria-pressed=true]::before{background:currentColor;box-shadow:inset 0 0 0 2px #fff}
 .vsw .vbtn[aria-pressed=true]{cursor:default}
 #root.game .vsw{display:none}
@@ -169,6 +168,8 @@ body{margin:0;background:var(--bg);-webkit-font-smoothing:antialiased}
    built. Under each cluster's name, the money line becomes a digger with the share built so far and the company line
    its megawatts. Finished clusters are left off. The strip stays in place as it is, though only the transactions use its boxes. */
 #root.bo #strip{pointer-events:none}
+#root.bo .sret{animation:march .9s linear infinite}
+@media (prefers-reduced-motion:reduce){#root.bo .sret{animation:none}}
 #root.bo #arcs,#root.bo #fan,#root.bo #hits,#root.bo .wave,#root.bo .node:not(.site){display:none}
 #root.bo .lg,#root.bo .lg-m,#root.bo .lg-c,#root.bo .lg-s,#root.bo .lg-f,#root.bo .lg-r{display:none}
 #root.bo .node.site .am,#root.bo .node.site .ts{display:none}
@@ -336,7 +337,7 @@ a.gbtn,a.gx{display:inline-block;text-decoration:none}
 <div class="hint"><span>Click any box<svg viewBox="0 0 12 15" width="11" height="14" aria-hidden="true"><path d="M6 1v12M1.500 8.500L6 13l4.500-4.500"/></svg></span></div>
 </div>
 <div class="stage">
-<div class="vsw" role="group" aria-labelledby="vsw-l"><span id="vsw-l" class="vsw-l">Switch view</span><button id="v-tx" class="vbtn" type="button" aria-pressed="true">Transactions</button><button id="v-bo" class="vbtn" type="button" aria-pressed="false">Build out</button></div>
+<div class="vsw" role="group" aria-label="What the map shows"><button id="v-tx" class="vbtn" type="button" aria-pressed="true">Transactions</button><button id="v-bo" class="vbtn" type="button" aria-pressed="false">Build out</button></div>
 <svg id="map" viewBox="0 0 1210 925" role="img" aria-labelledby="mt md">
 <title id="mt">GPU financing: the flow and the map together</title>
 <desc id="md">A dotted map of the lower 48 states. Money sits in New York, Des Moines, Houston and Newport Beach. Cloud and AI companies sit in the Seattle area and the Bay Area. Data centers sit in Memphis, Abilene, Richland Parish, New Carlisle, Mount Pleasant, Ellendale and Northern Virginia. Solid white arrows show funding, the money and compute moving forward; dashed orange arrows show repayment, the cash coming back. Each arrow is as wide as the money it carries, on a square-root scale, from about $170 million to $443 billion. Each place is a button that lists its companies, and each arrow is a button that lists the deals behind it. Under the map, the financing flow is drawn as a strip of eleven boxes in order, from insurers to agentic work; each box is a button that lights up its places on the map and lists its recent major deals.</desc>
@@ -727,8 +728,8 @@ a.gbtn,a.gx{display:inline-block;text-decoration:none}
     if(e.logo){e.logo.setAttribute('x',(anc==='end'?fx:fx+w-LS).toFixed(1)); e.logo.setAttribute('y',(cy-LS/2).toFixed(1)); e.logo.removeAttribute('display');}
     if(e.hint){
       var bb=e.th.getBBox(), l=e.logo?Math.min(bb.x,+e.logo.getAttribute('x')):bb.x, r=Math.max(bb.x+bb.width,e.logo?+e.logo.getAttribute('x')+LS:0);
-      var hx=(l+r)/2, t=e.hint.firstChild;
-      t.setAttribute('x',hx.toFixed(1)); t.setAttribute('y',(cy-72).toFixed(1));
+      var hx=(l+r)/2-80, t=e.hint.firstChild;
+      t.setAttribute('x',hx.toFixed(1)); t.setAttribute('y',(cy-75).toFixed(1));
       e.hint.lastChild.setAttribute('transform','translate('+(hx-5.5).toFixed(1)+' '+(cy-62).toFixed(1)+') scale(.92 .93)');
     }
   }
@@ -761,11 +762,11 @@ a.gbtn,a.gx{display:inline-block;text-decoration:none}
     }
     requestAnimationFrame(frame);
   }
-  /* dots running along the deal arrows, as in the transactions view: all of them in shadow, or the chosen cluster's */
+  /* dots running along the deal arrows, as in the transactions view: all of them in shadow, or the chosen cluster's; the strip above keeps running too */
   function boStream(){
     gen++; layer.textContent='';
     if(!motion||!BO||!DC) return;
-    stream(boSel?BOE[boSel].arcs:[].concat.apply([],Object.keys(BOE).map(function(n){return BOE[n].arcs;})),{},gen);
+    stream((boSel?BOE[boSel].arcs:[].concat.apply([],Object.keys(BOE).map(function(n){return BOE[n].arcs;}))).concat(ALLSE),{},gen);
   }
   /* a cluster's details, in the panel under the map */
   function boPick(n){
