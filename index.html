@@ -144,6 +144,40 @@ body{margin:0;background:var(--bg);-webkit-font-smoothing:antialiased}
 .info dl{margin:0 0 4px}
 @media (max-width:560px){.info li,.info li.go{grid-template-columns:1fr auto;gap:2px 12px}.info li .dd{grid-column:1/-1}}
 @media (prefers-reduced-motion:reduce){.flow .fan{transition:none}.flow .sbox,.flow .sstep,.flow .sarr{transition:none}.flow.all .sret,.flow .sstep.on .sret{animation:none}}
+/* The view switch: two boxes at the left end of the top line. "Transactions" is the flow and its money on the map;
+   "Build out" is how far each AI data center cluster has been built. */
+.vsw{grid-column:1;justify-self:start;display:flex;gap:6px}
+.vbtn{padding:8px 14px;border-radius:6px;border:1.5px solid #fff;background:#000;color:#fff;font:600 14px/1.15 var(--font-ui);white-space:nowrap;cursor:pointer;transition:background .2s,color .2s}
+.vbtn:hover{background:rgba(255,255,255,.16)}
+.vbtn[aria-pressed=true]{background:#fff;color:#000}
+.vbtn:focus-visible{outline:2px solid #fff;outline-offset:3px}
+/* Build out: the strip, the money and the arrows give way to the data centers still being built. Under each cluster's
+   name, the money line becomes a digger with the share built so far and the company line its megawatts. Finished
+   clusters are left off. */
+#root.bo #strip,#root.bo .rule,#root.bo #arcs,#root.bo #fan,#root.bo #dots,#root.bo #hits,#root.bo .wave,#root.bo .node:not(.site){display:none}
+#root.bo .lg,#root.bo .lg-m,#root.bo .lg-c,#root.bo .lg-s,#root.bo .lg-f,#root.bo .lg-r{display:none}
+#root.bo .node.site .am,#root.bo .node.site .ts{display:none}
+#root.bo .node.minor text{opacity:1;pointer-events:auto}
+#root.bo .node.minor .flag{opacity:1}
+#root.bo .node.bo-off{display:none}
+.flow .bo,.flow .lgb{display:none}
+#root.bo .bo,#root.bo .lgb{display:inline}
+.flow .dig{fill:none;stroke:#fff;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}
+.flow .dig .fill{fill:#fff;stroke:none}
+.flow .dig .soil{stroke:var(--soft)}
+.flow .dig .mound{fill:var(--soft);stroke:none}
+.flow .dig-b{transform-box:view-box;transform-origin:8px -8px;animation:dig 1.4s ease-in-out infinite;animation-delay:var(--d,0s)}      /* leans into the shovel from the hip */
+.flow .dig-d{fill:#fff;stroke:none;opacity:0;animation:toss 1.4s ease-out infinite;animation-delay:var(--d,0s)}
+.flow .dig-d+.dig-d{animation-delay:calc(var(--d,0s) + .08s)}
+@keyframes dig{0%,100%{transform:rotate(0)}35%,55%{transform:rotate(24deg)}80%{transform:rotate(-6deg)}}
+@keyframes toss{0%,58%{opacity:0;transform:translate(0,0)}64%{opacity:1;transform:translate(0,0)}90%{opacity:1;transform:translate(6px,-8px)}100%{opacity:0;transform:translate(8px,-3px)}}
+.flow .bo-pct{font-size:17px;font-weight:700;fill:#fff;font-variant-numeric:tabular-nums}
+.flow .bo-mw{font-size:14.5px;fill:var(--soft);font-variant-numeric:tabular-nums}
+.flow .bo-lg{font-size:15px;fill:var(--soft)}
+.flow .bo-src{font-size:13px;fill:var(--soft);text-decoration:underline}
+.info .bo-st{margin:10px 0 0;font-size:13px}
+.info .note a{color:#fff}
+@media (prefers-reduced-motion:reduce){.flow .dig-b,.flow .dig-d{animation:none}}
 /* Competition: the flow strip as a puzzle. Its two buttons sit at the right end of the "Click any box" line. While a
    game is on, a bar above the strip holds the round, the score and the names still to be placed. It scrolls with the page: the strip it works on is right underneath it. */
 .gbar{grid-column:3;justify-self:end;display:flex;gap:8px}
@@ -242,6 +276,7 @@ a.gbtn,a.gx{display:inline-block;text-decoration:none}
   .hint{font-size:13px}
   .gbar{gap:6px}
   .gbtn{padding:6px 13px;font-size:13px}
+  .vbtn{padding:6px 10px;font-size:13px}
   .cue{padding:7px 16px;font-size:13px}
   .info{max-width:none}
   .info li,.info li.go{grid-template-columns:74px 1fr auto;gap:14px}
@@ -253,7 +288,7 @@ a.gbtn,a.gx{display:inline-block;text-decoration:none}
 @keyframes turnin{from{opacity:0;transform:translate(-50%,-50%) scale(.85)}}
 @media (prefers-reduced-motion:reduce){.turn i{animation:none;transform:rotate(-45deg)}.turn{transition:none;animation:none}}
 /* Phone held sideways: fit the width instead of scrolling across */
-@media (orientation:landscape) and (max-width:950px){.stage,.flow svg{min-width:0}.wrap{padding:10px 14px 24px}.gtop{margin-bottom:4px}.hint{font-size:13px}.gbar{gap:6px}.gbtn{padding:6px 13px;font-size:13px}.cue{padding:7px 16px;font-size:13px}}
+@media (orientation:landscape) and (max-width:950px){.stage,.flow svg{min-width:0}.wrap{padding:10px 14px 24px}.gtop{margin-bottom:4px}.hint{font-size:13px}.gbar{gap:6px}.gbtn{padding:6px 13px;font-size:13px}.vbtn{padding:6px 10px;font-size:13px}.cue{padding:7px 16px;font-size:13px}}
 </style>
 </head>
 <body>
@@ -265,6 +300,7 @@ a.gbtn,a.gx{display:inline-block;text-decoration:none}
 </div></div>
 <div class="wrap flow" id="root">
 <div class="gtop">
+<div class="vsw" role="group" aria-label="What the map shows"><button id="v-tx" class="vbtn" type="button" aria-pressed="true">Transactions</button><button id="v-bo" class="vbtn" type="button" aria-pressed="false">Build out</button></div>
 <div class="hint"><span>Click any box<svg viewBox="0 0 12 15" width="11" height="14" aria-hidden="true"><path d="M6 1v12M1.500 8.500L6 13l4.500-4.500"/></svg></span></div>
 <div class="gbar"><a id="gboard" class="gbtn" href="leaderboard.html">Leaderboard</a><button id="genter" class="gbtn go" type="button">Enter competition</button></div>
 </div>
@@ -514,9 +550,9 @@ a.gbtn,a.gx{display:inline-block;text-decoration:none}
     return null;
   }
   /* while a competition is on, clicks and keys belong to the game (see below) and nothing opens */
-  svg.addEventListener('click',function(ev){if(G.on){gclick(ev); return;} var h=hitOf(ev.target); if(h) pick(h[0],h[1]); else if(sel) resume();});
-  svg.addEventListener('keydown',function(ev){if(G.on){gkey(ev); return;} var h=hitOf(ev.target); if(h&&(ev.key==='Enter'||ev.key===' ')){ev.preventDefault(); pick(h[0],h[1]);}});
-  document.addEventListener('keydown',function(ev){if(ev.key==='Escape'&&sel&&!document.querySelector('dialog[open]')) resume();});      /* with a dialog open, Escape closes only the dialog */
+  svg.addEventListener('click',function(ev){if(G.on){gclick(ev); return;} var h=hitOf(ev.target); if(BO){boPick(h&&h[0]==='place'?h[1]:null); return;} if(h) pick(h[0],h[1]); else if(sel) resume();});
+  svg.addEventListener('keydown',function(ev){if(G.on){gkey(ev); return;} var h=hitOf(ev.target); if(h&&(ev.key==='Enter'||ev.key===' ')){ev.preventDefault(); if(BO){if(h[0]==='place') boPick(h[1]);} else pick(h[0],h[1]);}});
+  document.addEventListener('keydown',function(ev){if(ev.key==='Escape'&&!document.querySelector('dialog[open]')){if(BO){if(boSel) boPick(null);} else if(sel) resume();}});      /* with a dialog open, Escape closes only the dialog */
   /* a small state flag beside each place name, on the side away from the pin. The images come from flagcdn.com;
      a flag that cannot load is simply left out. */
   var FLAG={"sea": ["wa", "Washington"], "bay": ["ca", "California"], "npb": ["ca", "California"], "hou": ["tx", "Texas"], "dsm": ["ia", "Iowa"], "nyc": ["ny", "New York"], "nva": ["va", "Virginia"], "mem": ["tn", "Tennessee"], "ric": ["la", "Louisiana"], "abi": ["tx", "Texas"], "ncl": ["in", "Indiana"], "mtp": ["wi", "Wisconsin"], "ell": ["nd", "North Dakota"]}, FH=13;
@@ -558,6 +594,150 @@ a.gbtn,a.gx{display:inline-block;text-decoration:none}
   }
   window.addEventListener('load',placeFlags);
   if(window.ResizeObserver) new ResizeObserver(placeFlags).observe(svg);
+  /* ---- Build out ----
+     The map's second view: how far each AI data center cluster has been built. The numbers come from Epoch AI's
+     tracker of AI data centers (CC BY), pulled once into data/datacenters.json. Readiness is the IT power online today
+     as a share of the furthest-future capacity Epoch AI projects for the site. */
+  var DCNODE={memphis:'mem',abilene:'abi',richland_parish:'ric',new_carlisle:'ncl',mount_pleasant:'mtp',ellendale:'ell',northern_virginia:'nva'};
+  var STAGE={complete:'Complete',ramping:'Ramping up',under_construction:'Under construction'}, MN=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  var BO=false, DC=null, DCN={}, BOE={}, boSel=null, boWait=null, boGen=0, DGS=1.4, DGW=31*1.4, BOSRC='https://epoch.ai/data/ai-data-centers';
+  var mapg=$('mapg'), hintTx=document.querySelector('.hint span').firstChild, HINT=hintTx.nodeValue, VB=svg.getAttribute('viewBox');
+  function mw(v){return Math.round(v).toLocaleString('en-US');}
+  function boDate(d,day){var p=d.split('-'); return (day?+p[2]+' ':'')+MN[+p[1]-1]+' '+p[0];}
+  function svgEl(tag,cls,at){var x=document.createElementNS(NS,tag); if(cls) x.setAttribute('class',cls); for(var k in at) x.setAttribute(k,at[k]); return x;}
+  function boLoad(done){
+    if(DC){done(); return;}
+    if(boWait){boWait.push(done); return;}
+    boWait=[done];
+    fetch('data/datacenters.json').then(function(r){if(!r.ok) throw new Error(r.status); return r.json();}).then(function(j){
+      DC=j; j.clusters.forEach(function(c){var n=DCNODE[c.node]; if(n&&$('n-'+n)) DCN[n]=c;}); boBuild();
+    }).catch(function(){DC=null;}).then(function(){var a=boWait; boWait=null; a.forEach(function(f){f();});});
+  }
+  /* A little worker digging, 31 wide before scaling by DGS, standing on the ground line at y=0 and facing right: legs, then the body and
+     shovel that swing from the hip, two clods of soil thrown onto the mound. */
+  function digger(i){
+    var d=svgEl('g','dig',{style:'--d:'+(-i*0.37).toFixed(2)+'s','aria-hidden':'true'}), b=svgEl('g','dig-b');
+    d.appendChild(svgEl('path','soil',{d:'M0 0H19'}));
+    d.appendChild(svgEl('path','mound',{d:'M23 0.8Q27 -4.6 31 0.8Z'}));
+    d.appendChild(svgEl('path',null,{d:'M5 0L8 -8L11 0'}));
+    b.appendChild(svgEl('path',null,{d:'M8 -8L9 -15.5M9 -13.5L14.5 -10.5M9 -13.5L16.5 -8.5M12 -15L20 -2.5'}));
+    b.appendChild(svgEl('circle','fill',{cx:9.6,cy:-18.8,r:2.6}));
+    b.appendChild(svgEl('path','fill',{d:'M18.2 -3.6L22.6 -0.2L20.4 2.2Z'}));
+    d.appendChild(b);
+    d.appendChild(svgEl('circle','dig-d',{cx:21,cy:-1,r:1.2}));
+    d.appendChild(svgEl('circle','dig-d',{cx:22.5,cy:-0.5,r:1}));
+    return d;
+  }
+  /* under the name of each cluster still being built: the digger and the share built, then the megawatts */
+  function boBuild(){
+    Object.keys(DCN).forEach(function(n,i){
+      var c=DCN[n], g=$('n-'+n), am=g.querySelector('.am'), ts=g.querySelector('.ts'), b=svgEl('g','bo'), e={c:c,b:b,am:am,v:c.readiness_pct};
+      if(c.readiness_pct>=100){g.classList.add('bo-off'); return;}
+      e.dig=digger(i);
+      e.pct=svgEl('text','bo-pct',{'dominant-baseline':'central',y:+am.getAttribute('y')+9});
+      e.mw=svgEl('text','bo-mw',{'dominant-baseline':'central',x:ts.getAttribute('x'),y:+ts.getAttribute('y')+16,'text-anchor':ts.getAttribute('text-anchor')});
+      e.mw.textContent=mw(c.it_power_mw_current)+' of '+mw(c.it_power_mw_target)+' MW';
+      [e.dig,e.pct,e.mw].forEach(function(x){b.appendChild(x);});
+      g.appendChild(b); BOE[n]=e;
+      g.setAttribute('data-bo',INFO[n][0]+': '+(c.readiness_pct==null?'readiness unknown':Math.round(c.readiness_pct)+'% built')+', '+e.mw.textContent);
+    });
+    var L=svgEl('g','lgb'), y=0;
+    L.appendChild(digger(0));
+    L.appendChild(svgEl('text','bo-lg',{y:y,'dominant-baseline':'central'})).textContent='Still being built: share of the planned IT power online now. Finished sites are not shown.';
+    var a=svgEl('a',null,{href:BOSRC,target:'_blank',rel:'noopener'}); a.appendChild(svgEl('text','bo-src',{y:y,'dominant-baseline':'central'})).textContent='Data: Epoch AI, AI data centers (CC BY), as of '+boDate(DC.today,true);
+    L.appendChild(a); mapg.appendChild(L);
+  }
+  /* place the diggers next to their numbers; text has to be on screen to be measured, so this runs while the view is up */
+  function boLayout(){
+    Object.keys(BOE).forEach(function(n){
+      var e=BOE[n], x=+e.am.getAttribute('x'), anc=e.am.getAttribute('text-anchor'), old=e.pct.textContent, bx;
+      e.pct.textContent=e.v==null?'\u2013':Math.round(e.v)+'%'; var tw=e.pct.getComputedTextLength(); e.pct.textContent=old||e.pct.textContent;
+      bx=anc==='start'?x:anc==='end'?x-tw-8-DGW:x-(DGW+8+tw)/2;
+      e.dig.setAttribute('transform','translate('+bx.toFixed(1)+' '+(+e.am.getAttribute('y')+19)+') scale('+DGS+')');
+      e.pct.setAttribute('x',(bx+DGW+8).toFixed(1));
+    });
+    boFrame();
+  }
+  /* The view is cropped to the land and the clusters, which makes the map bigger than in the transactions view (that one
+     keeps room for the strip and for the money on both coasts). The legend goes right under the land. */
+  function boFrame(){
+    var b=mapg.querySelector('.land').getBBox(), x0=b.x, y0=b.y, x1=b.x+b.width, y1=b.y+b.height, ty=mapg.transform.baseVal.consolidate().matrix.f;
+    Object.keys(BOE).forEach(function(n){var q=$('n-'+n).getBBox(); x0=Math.min(x0,q.x); y0=Math.min(y0,q.y); x1=Math.max(x1,q.x+q.width); y1=Math.max(y1,q.y+q.height);});
+    var L=mapg.querySelector('.lgb'), ly=y1+36, at=x0;
+    if(L){
+      var k=L.children;
+      k[0].setAttribute('transform','translate('+at.toFixed(1)+' '+(ly+12)+') scale('+DGS+')'); at+=DGW+10;
+      k[1].setAttribute('x',at); k[1].setAttribute('y',ly);
+      k[2].firstChild.setAttribute('x',at); k[2].firstChild.setAttribute('y',ly+24);
+      at+=Math.max(k[1].getComputedTextLength(),k[2].firstChild.getComputedTextLength());
+      y1=ly+36;
+    }
+    x1=Math.max(x1,at);
+    svg.setAttribute('viewBox',[x0-20,ty+y0-20,x1-x0+40,y1-y0+40].map(function(v){return v.toFixed(1);}).join(' '));
+  }
+  /* the shares count up from nothing to today's, one cluster after another, while the diggers work */
+  function boPlay(){
+    var t0=null, me=++boGen, list=Object.keys(BOE);
+    function frame(ts){
+      if(me!==boGen||!BO) return;
+      if(t0===null) t0=ts;
+      var busy=false;
+      list.forEach(function(n,i){
+        var e=BOE[n], k=motion?Math.max(0,Math.min(1,(ts-t0-i*140)/1500)):1, q=1-Math.pow(1-k,3);
+        if(k<1) busy=true;
+        e.pct.textContent=e.v==null?'\u2013':Math.round(e.v*q)+'%';
+      });
+      if(busy) requestAnimationFrame(frame);
+    }
+    requestAnimationFrame(frame);
+  }
+  /* a cluster's details, in the panel under the map */
+  function boPick(n){
+    if(boSel){$('n-'+boSel).classList.remove('sel'); $('n-'+boSel).setAttribute('aria-pressed','false');}
+    if(!n||n===boSel||!DCN[n]){boSel=null; panel.hidden=true; panel.textContent=''; return;}
+    var c=DCN[n], g=$('n-'+n), dl=el('dl'), nm=c.next_milestone;
+    boSel=n; g.classList.add('sel'); g.setAttribute('aria-pressed','true'); panel.textContent='';
+    function row(k,v){dl.appendChild(el('dt',k)); dl.appendChild(el('dd',v));}
+    var close=el('button','\u00d7'); close.setAttribute('aria-label','Close');
+    close.addEventListener('click',function(ev){ev.stopPropagation(); boPick(null); g.focus();});
+    panel.appendChild(close); panel.appendChild(el('h2',INFO[n][0]));
+    panel.appendChild(el('p',c.sites.join(', ')+(c.owner?' \u00b7 owner '+c.owner:'')+(c.users?' \u00b7 used by '+c.users:''),'who'));
+    row('Built',c.readiness_pct==null?'Not known':c.readiness_pct+'% of planned IT power ('+mw(c.it_power_mw_current)+' of '+mw(c.it_power_mw_target)+' MW)');
+    row('Stage',STAGE[c.stage]||'Not known');
+    row('Buildings',c.buildings_live+' of '+c.buildings_total+' operational');
+    row('Next step',nm?boDate(nm.date)+': '+mw(nm.it_power_mw)+' MW, '+nm.buildings+' buildings':'None planned beyond today');
+    row('Full build',boDate(c.target_date)+(c.target_date>DC.today?' (projected)':''));
+    panel.appendChild(dl);
+    panel.appendChild(el('h3','Latest from Epoch AI, '+boDate(c.as_of,true)));
+    panel.appendChild(el('p',c.latest_status,'bo-st'));
+    var note=el('p','Source: ','note'), a=el('a','Epoch AI, AI data centers'); a.href=BOSRC; a.target='_blank'; a.rel='noopener';
+    note.appendChild(a); note.appendChild(document.createTextNode(' (CC BY), pulled '+boDate(DC.today,true)+'. Built is the IT power online today as a share of the furthest-future capacity Epoch AI projects for the site.'));
+    panel.appendChild(note); panel.hidden=false;
+    if(turned()){var rot=$('rot'); if(panel.offsetTop-10>rot.scrollTop+rot.clientHeight-120) rot.scrollTo({top:panel.offsetTop-10,behavior:motion?'smooth':'auto'});}
+    else panel.scrollIntoView({block:'nearest',behavior:motion?'smooth':'auto'});
+  }
+  function setView(on){
+    if(on===BO||(on&&G.on)) return;
+    BO=on; $('v-tx').setAttribute('aria-pressed',String(!on)); $('v-bo').setAttribute('aria-pressed',String(on));
+    history.replaceState(null,'',location.pathname+location.search+(on?'#build-out':''));
+    if(!on){
+      boGen++; boPick(null); root.classList.remove('bo'); svg.setAttribute('viewBox',VB); hintTx.nodeValue=HINT;
+      Object.keys(BOE).forEach(function(n){$('n-'+n).setAttribute('aria-label',$('n-'+n).getAttribute('data-al-tx'));});
+      resume(); return;
+    }
+    reset(); root.classList.add('bo'); boFrame();
+    hintTx.nodeValue='Loading the build-out data\u2026';
+    boLoad(function(){
+      if(!BO) return;
+      if(!DC){hintTx.nodeValue='The build-out data could not be loaded'; return;}
+      hintTx.nodeValue='Click any data center';
+      Object.keys(BOE).forEach(function(n){var g=$('n-'+n); if(!g.hasAttribute('data-al-tx')) g.setAttribute('data-al-tx',g.getAttribute('aria-label')); g.setAttribute('aria-label',g.getAttribute('data-bo'));});
+      boLayout(); boPlay();
+    });
+  }
+  $('v-tx').addEventListener('click',function(){setView(false);});
+  $('v-bo').addEventListener('click',function(){setView(true);});
+  if(document.fonts&&document.fonts.ready) document.fonts.ready.then(function(){if(BO&&DC) boLayout();});
   /* ---- Competition ----
      The financing flow as a puzzle. One box of the strip keeps its name; the others are blank and the four orange
      arrows are gone. The clue is the map: it lights up for a box or an arrow the way it does on the normal page, with
@@ -568,8 +748,8 @@ a.gbtn,a.gx{display:inline-block;text-decoration:none}
      (see tryName).
      Round 2: each orange arrow shows only its first stretch, out of the box that pays, with its label. One at a time,
      an arrow's money is lit on the map and the player finds where it ends (click that box, or drag the arrow to it).
-     A right answer scores 10 and a wrong one costs MISS. The leaderboard service checks scores against the same numbers
-     (MAX_SCORE and MISS_COST in leaderboard/server.js), so change them together. */
+     A right answer scores 10 and a wrong one costs MISS. The leaderboard service only checks that a score is between 0
+     and the maximum (MAX_SCORE in leaderboard/server.js). */
   var BOXES=Object.keys(BOX), GIVEN='b-gpu', MISS=5, SAME=[['b-ins','b-bond','b-eq'],['b-hyp','b-neo']], FLOWS=['sr-cust','sr-comp','sr-debt','sr-coup'];
   /* who pays whom on each orange arrow: any listed receiver is a right end; the payers are where it starts, so they are not answers */
   var PAY={'sr-cust':[['b-solved'],['b-labs']],'sr-comp':[['b-labs'],['b-hyp','b-neo']],'sr-debt':[['b-hyp','b-neo'],['b-debt']],'sr-coup':[['b-debt'],['b-ins','b-bond','b-eq']]};
@@ -833,6 +1013,7 @@ a.gbtn,a.gx{display:inline-block;text-decoration:none}
     root.classList.remove('game','g1','g2');
   }
   function enter(){
+    if(BO) setView(false);
     if(G.on) clean();
     G={on:true,over:false,wait:false,round:0,score:0,right:0,miss:0,max:0,t:0,t0:null,total:0,left:0,unit:'',named:{},who:{},sel:null,pick:null,mark:null,drag:null,draw:null,dropped:0,flows:[],fi:0,timer:0};
     root.classList.add('game'); hud.hidden=false; $('gexit').textContent='Exit';
@@ -913,6 +1094,7 @@ a.gbtn,a.gx{display:inline-block;text-decoration:none}
   var turn=$('turn');
   setTimeout(function(){turn.classList.add('off');},2000);
   if(motion) resume(); else {root.classList.add('static'); totals(ALLARCS);}
+  if(location.hash==='#build-out') setView(true);
 })();
 </script>
 </body>

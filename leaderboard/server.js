@@ -12,7 +12,8 @@
    No dependencies. The board is one JSON file on the Railway volume, held in memory and rewritten on every change.
 
    The game runs in the visitor's browser, so a score cannot be proved. The checks below only keep out results the game
-   could not produce (a score that does not match the misses, an impossibly fast time) and slow down flooding. */
+   could not produce (a score outside 0 to MAX_SCORE, an impossibly fast time) and slow down flooding. The score is
+   not checked against the misses, so a change to the game's scoring needs no change here. */
 const http = require('node:http');
 const fs = require('node:fs');
 const os = require('node:os');
@@ -25,10 +26,8 @@ const FILE = path.join(DIR, 'board.json');
 const ORIGINS = (process.env.ALLOWED_ORIGINS || 'https://arteemg.github.io').split(',').map((s) => s.trim()).filter(Boolean);
 const ADMIN_TOKEN = process.env.ADMIN_TOKEN || '';
 
-/* These mirror the game: 14 answers (10 box names, 4 orange arrows) at 10 points each, 5 points off per miss.
-   Change them together with index.html. */
+/* The game's best possible score: 14 answers (10 box names, 4 orange arrows) at 10 points each. */
 const MAX_SCORE = Number(process.env.MAX_SCORE) || 140;
-const MISS_COST = 5;
 const MIN_MS = 15 * 1000;             /* nobody places 10 names and draws 4 arrows by hand in under 15 seconds */
 const MAX_MS = 6 * 60 * 60 * 1000;
 const KEEP = 1000;                    /* players stored */
@@ -79,7 +78,7 @@ function check(b) {
   if (!n || n.length > 24) return 'name must be 1 to 24 characters';
   if (x && !HANDLE.test(x)) return 'X handle must be up to 15 letters, numbers or underscores';
   if (!Number.isInteger(b.k) || b.k < 0 || b.k > 100000) return 'misses must be a whole number';
-  if (b.s !== Math.max(0, MAX_SCORE - MISS_COST * b.k)) return 'score does not match the misses';
+  if (!Number.isInteger(b.s) || b.s < 0 || b.s > MAX_SCORE) return 'score must be a whole number from 0 to ' + MAX_SCORE;
   if (!Number.isFinite(b.t) || b.t < MIN_MS || b.t > MAX_MS) return 'time is out of range';
   return { n: n, x: x, s: b.s, t: Math.round(b.t), k: b.k, d: Date.now() };
 }

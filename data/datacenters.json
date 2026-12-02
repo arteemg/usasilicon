@@ -1,0 +1,177 @@
+{
+  "source": "Epoch AI, AI data centers (CC BY)",
+  "source_urls": [
+    "https://epoch.ai/data/data_centers/data_centers.csv",
+    "https://epoch.ai/data/data_centers/data_center_timelines.csv"
+  ],
+  "fetched_at": "2026-12-02T20:26:35Z",
+  "today": "2026-12-02",
+  "clusters": [
+    {
+      "node": "memphis",
+      "lat": 34.998,
+      "lon": -90.0349,
+      "sites": [
+        "Colossus 2"
+      ],
+      "owner": "SpaceXAI",
+      "users": "Anthropic, Cursor, SpaceXAI, Reflection",
+      "stage": "ramping",
+      "readiness_pct": 70.2,
+      "it_power_mw_current": 1246,
+      "it_power_mw_target": 1776,
+      "buildings_live": 3,
+      "buildings_total": 5,
+      "as_of": "2026-10-28",
+      "target_date": "2027-03-05",
+      "next_milestone": {
+        "date": "2027-02-05",
+        "it_power_mw": 1511,
+        "buildings": 4
+      },
+      "latest_status": "Building 3's second 6x24 array, south of the building, is complete, increasing its operational capacity. Building 1's mobile chillers have dropped from 224 to 138, lowering its cooling-based estimate. Building 2's second 6x24 fan array, west of the first, is complete, and its mobile chiller count was slightly reduced from 153 to 148. Building 4 has one completed 6x24 array and a second under construction, with battery storage being built south of it. Building 5 has two 6x24 arrays under construction north of the building, with battery storage being built on its east and west sides. We count only Buildings 1-3 as operational. At the Stanton Road power plant, nine Solar Titan 350 and 17 ProEnergy 6000 permanent turbines are now installed and four temporary units seem to have been removed."
+    },
+    {
+      "node": "abilene",
+      "lat": 32.4942,
+      "lon": -99.8009,
+      "sites": [
+        "OpenAI Stargate Abilene"
+      ],
+      "owner": "Oracle",
+      "users": "OpenAI",
+      "stage": "complete",
+      "readiness_pct": 100.0,
+      "it_power_mw_current": 824,
+      "it_power_mw_target": 824,
+      "buildings_live": 8,
+      "buildings_total": 8,
+      "as_of": "2026-11-01",
+      "target_date": "2026-11-01",
+      "next_milestone": null,
+      "latest_status": "Buildings 7-8 are estimated to be operational. On March 24, Building 8 roughly looked like where Building 3 was in September. Building 3 is estimated to be operational in April, 7 months later. This naively suggests Building 8 will be operational by early November, 7 months after March 24. Oracle gave no date for the last two buildings on its September 10 call."
+    },
+    {
+      "node": "richland_parish",
+      "lat": 32.4676,
+      "lon": -91.6268,
+      "sites": [
+        "Meta Hyperion"
+      ],
+      "owner": "Meta",
+      "users": "Meta",
+      "stage": "under_construction",
+      "readiness_pct": 0.0,
+      "it_power_mw_current": 0,
+      "it_power_mw_target": 2064,
+      "buildings_live": 0,
+      "buildings_total": 9,
+      "as_of": "2026-09-19",
+      "target_date": "2029-12-31",
+      "next_milestone": {
+        "date": "2028-12-31",
+        "it_power_mw": 1117,
+        "buildings": 9
+      },
+      "latest_status": "Satellite imagery shows Buildings 1-3 are complete and their cooling install nears completion. Building 4 is under construction. Building 5 roof is almost complete and cooling install continues. Building 6 roof is complete and cooling nears completion. Building 7 roof and cooling nears completion. Building 8 and cooling are under construction. There is an outline for Building 9 and cooling."
+    },
+    {
+      "node": "new_carlisle",
+      "lat": 41.7057,
+      "lon": -86.5098,
+      "sites": [
+        "Anthropic-Amazon New Carlisle"
+      ],
+      "owner": "Amazon",
+      "users": "Anthropic",
+      "stage": "ramping",
+      "readiness_pct": 53.9,
+      "it_power_mw_current": 1037,
+      "it_power_mw_target": 1925,
+      "buildings_live": 18,
+      "buildings_total": 32,
+      "as_of": "2026-10-19",
+      "target_date": "2028-03-17",
+      "next_milestone": {
+        "date": "2028-03-17",
+        "it_power_mw": 1925,
+        "buildings": 32
+      },
+      "latest_status": "Buildings 17-18 are operational. This is an estimate based on a rule of thumb of \"operational 5 months after roof is complete\", assuming the roofs took one more month after 2025-12-23. Also added four more months to account for commissioning and adjacent cooling units not being complete yet."
+    },
+    {
+      "node": "mount_pleasant",
+      "lat": 42.6749,
+      "lon": -87.8949,
+      "sites": [
+        "Microsoft Fairwater Wisconsin"
+      ],
+      "owner": "Microsoft",
+      "users": "OpenAI, Microsoft",
+      "stage": "ramping",
+      "readiness_pct": 16.3,
+      "it_power_mw_current": 369,
+      "it_power_mw_target": 2263,
+      "buildings_live": 1,
+      "buildings_total": 11,
+      "as_of": "2026-05-15",
+      "target_date": "2028-05-13",
+      "next_milestone": {
+        "date": "2027-02-20",
+        "it_power_mw": 737,
+        "buildings": 2
+      },
+      "latest_status": "The main shell of Building 2 looks almost completed. In Area 2 (northwest of Buildings 1-2), the grading for the original design has been replaced with grading for the new 9-building design, making way for Buildings 3-11. Work continues on the northern substation in Area 2."
+    },
+    {
+      "node": "ellendale",
+      "lat": 46.0103,
+      "lon": -98.5687,
+      "sites": [
+        "CoreWeave Ellendale ND"
+      ],
+      "owner": "CoreWeave",
+      "users": "OpenAI",
+      "stage": "ramping",
+      "readiness_pct": 17.0,
+      "it_power_mw_current": 68,
+      "it_power_mw_target": 400,
+      "buildings_live": 1,
+      "buildings_total": 3,
+      "as_of": "2026-06-30",
+      "target_date": "2027-06-01",
+      "next_milestone": {
+        "date": "2026-12-31",
+        "it_power_mw": 88,
+        "buildings": 2
+      },
+      "latest_status": "According to satellite imagery, Building 2 is fully roofed and shell complete, with rooftop chillers mostly installed. Building 3 construction is well underway, with about 1/4 of the roofing done and the foundation laid out."
+    },
+    {
+      "node": "northern_virginia",
+      "lat": 38.8069,
+      "lon": -77.5398,
+      "sites": [
+        "Google Bristow",
+        "Google Arcola",
+        "STACK Infrastructure NVA02"
+      ],
+      "owner": "Google",
+      "users": "Google DeepMind",
+      "stage": "ramping",
+      "readiness_pct": 60.3,
+      "it_power_mw_current": 400,
+      "it_power_mw_target": 663,
+      "buildings_live": 5,
+      "buildings_total": 10,
+      "as_of": "2026-06-16",
+      "target_date": "2028-01-01",
+      "next_milestone": {
+        "date": "2028-01-01",
+        "it_power_mw": 663,
+        "buildings": 10
+      },
+      "latest_status": "Google Bristow: Building 3 is operational, based off of colored motion artifacts from cooling towers. Google Arcola: Building 1 is operational, based off of colored motion artifacts from cooling towers and direct visual verification. STACK Infrastructure NVA02: All buildings have begun construction (with groundwork starting for AI building 6), as depicted by satellite imagery."
+    }
+  ]
+}
