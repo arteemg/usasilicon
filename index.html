@@ -151,10 +151,11 @@ body{margin:0;background:var(--bg);-webkit-font-smoothing:antialiased}
 .vbtn:hover{background:rgba(255,255,255,.16)}
 .vbtn[aria-pressed=true]{background:#fff;color:#000}
 .vbtn:focus-visible{outline:2px solid #fff;outline-offset:3px}
-/* Build out: the strip, the money and the arrows give way to the data centers still being built. Under each cluster's
-   name, the money line becomes a digger with the share built so far and the company line its megawatts. Finished
-   clusters are left off. */
-#root.bo #strip,#root.bo .rule,#root.bo #arcs,#root.bo #fan,#root.bo #dots,#root.bo #hits,#root.bo .wave,#root.bo .node:not(.site){display:none}
+/* Build out: the same map at the same size, with the money and the arrows giving way to the data centers still being
+   built. Under each cluster's name, the money line becomes a digger with the share built so far and the company line
+   its megawatts. Finished clusters are left off. The strip stays in place, faded: it belongs to the transactions. */
+#root.bo #strip{opacity:.3;pointer-events:none}
+#root.bo #arcs,#root.bo #fan,#root.bo #dots,#root.bo #hits,#root.bo .wave,#root.bo .node:not(.site){display:none}
 #root.bo .lg,#root.bo .lg-m,#root.bo .lg-c,#root.bo .lg-s,#root.bo .lg-f,#root.bo .lg-r{display:none}
 #root.bo .node.site .am,#root.bo .node.site .ts{display:none}
 #root.bo .node.minor text{opacity:1;pointer-events:auto}
@@ -601,7 +602,7 @@ a.gbtn,a.gx{display:inline-block;text-decoration:none}
   var DCNODE={memphis:'mem',abilene:'abi',richland_parish:'ric',new_carlisle:'ncl',mount_pleasant:'mtp',ellendale:'ell',northern_virginia:'nva'};
   var STAGE={complete:'Complete',ramping:'Ramping up',under_construction:'Under construction'}, MN=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
   var BO=false, DC=null, DCN={}, BOE={}, boSel=null, boWait=null, boGen=0, DGS=1.4, DGW=31*1.4, BOSRC='https://epoch.ai/data/ai-data-centers';
-  var mapg=$('mapg'), hintTx=document.querySelector('.hint span').firstChild, HINT=hintTx.nodeValue, VB=svg.getAttribute('viewBox');
+  var mapg=$('mapg'), hintTx=document.querySelector('.hint span').firstChild, HINT=hintTx.nodeValue;
   function mw(v){return Math.round(v).toLocaleString('en-US');}
   function boDate(d,day){var p=d.split('-'); return (day?+p[2]+' ':'')+MN[+p[1]-1]+' '+p[0];}
   function svgEl(tag,cls,at){var x=document.createElementNS(NS,tag); if(cls) x.setAttribute('class',cls); for(var k in at) x.setAttribute(k,at[k]); return x;}
@@ -641,9 +642,9 @@ a.gbtn,a.gx{display:inline-block;text-decoration:none}
       g.appendChild(b); BOE[n]=e;
       g.setAttribute('data-bo',INFO[n][0]+': '+(c.readiness_pct==null?'readiness unknown':Math.round(c.readiness_pct)+'% built')+', '+e.mw.textContent);
     });
-    var L=svgEl('g','lgb'), y=0;
+    var L=svgEl('g','lgb'), y=731;
     L.appendChild(digger(0));
-    L.appendChild(svgEl('text','bo-lg',{y:y,'dominant-baseline':'central'})).textContent='Still being built: share of the planned IT power online now. Finished sites are not shown.';
+    L.appendChild(svgEl('text','bo-lg',{y:y,'dominant-baseline':'central'})).textContent='Share of planned IT power online now. Finished sites are not shown.';
     var a=svgEl('a',null,{href:BOSRC,target:'_blank',rel:'noopener'}); a.appendChild(svgEl('text','bo-src',{y:y,'dominant-baseline':'central'})).textContent='Data: Epoch AI, AI data centers (CC BY), as of '+boDate(DC.today,true);
     L.appendChild(a); mapg.appendChild(L);
   }
@@ -656,24 +657,10 @@ a.gbtn,a.gx{display:inline-block;text-decoration:none}
       e.dig.setAttribute('transform','translate('+bx.toFixed(1)+' '+(+e.am.getAttribute('y')+19)+') scale('+DGS+')');
       e.pct.setAttribute('x',(bx+DGW+8).toFixed(1));
     });
-    boFrame();
-  }
-  /* The view is cropped to the land and the clusters, which makes the map bigger than in the transactions view (that one
-     keeps room for the strip and for the money on both coasts). The legend goes right under the land. */
-  function boFrame(){
-    var b=mapg.querySelector('.land').getBBox(), x0=b.x, y0=b.y, x1=b.x+b.width, y1=b.y+b.height, ty=mapg.transform.baseVal.consolidate().matrix.f;
-    Object.keys(BOE).forEach(function(n){var q=$('n-'+n).getBBox(); x0=Math.min(x0,q.x); y0=Math.min(y0,q.y); x1=Math.max(x1,q.x+q.width); y1=Math.max(y1,q.y+q.height);});
-    var L=mapg.querySelector('.lgb'), ly=y1+36, at=x0;
-    if(L){
-      var k=L.children;
-      k[0].setAttribute('transform','translate('+at.toFixed(1)+' '+(ly+12)+') scale('+DGS+')'); at+=DGW+10;
-      k[1].setAttribute('x',at); k[1].setAttribute('y',ly);
-      k[2].firstChild.setAttribute('x',at); k[2].firstChild.setAttribute('y',ly+24);
-      at+=Math.max(k[1].getComputedTextLength(),k[2].firstChild.getComputedTextLength());
-      y1=ly+36;
-    }
-    x1=Math.max(x1,at);
-    svg.setAttribute('viewBox',[x0-20,ty+y0-20,x1-x0+40,y1-y0+40].map(function(v){return v.toFixed(1);}).join(' '));
+    var k=mapg.querySelector('.lgb').children, at=116;      /* on the line of the transactions legend */
+    k[0].setAttribute('transform','translate('+at+' 742) scale('+DGS+')'); at+=DGW+10;
+    k[1].setAttribute('x',at); at+=k[1].getComputedTextLength()+28;
+    k[2].firstChild.setAttribute('x',at);
   }
   /* the shares count up from nothing to today's, one cluster after another, while the diggers work */
   function boPlay(){
@@ -721,11 +708,11 @@ a.gbtn,a.gx{display:inline-block;text-decoration:none}
     BO=on; $('v-tx').setAttribute('aria-pressed',String(!on)); $('v-bo').setAttribute('aria-pressed',String(on));
     history.replaceState(null,'',location.pathname+location.search+(on?'#build-out':''));
     if(!on){
-      boGen++; boPick(null); root.classList.remove('bo'); svg.setAttribute('viewBox',VB); hintTx.nodeValue=HINT;
+      boGen++; boPick(null); root.classList.remove('bo'); hintTx.nodeValue=HINT;
       Object.keys(BOE).forEach(function(n){$('n-'+n).setAttribute('aria-label',$('n-'+n).getAttribute('data-al-tx'));});
       resume(); return;
     }
-    reset(); root.classList.add('bo'); boFrame();
+    reset(); root.classList.add('bo');
     hintTx.nodeValue='Loading the build-out data\u2026';
     boLoad(function(){
       if(!BO) return;
