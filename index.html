@@ -111,7 +111,7 @@ body{margin:0;background:var(--bg);-webkit-font-smoothing:antialiased}
 .flow.focus .sbox:not(.on),.flow.focus .sstep:not(.on),.flow.focus .sarr:not(.on){opacity:.24}
 .flow.focus .node:not(.on){opacity:.3}
 .info:focus{outline:none}
-.gtop{position:sticky;left:0;width:min(100%,calc(100vw - 32px));margin:0 0 8px;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px}      /* one line above the schema: the invitation in the middle, the competition buttons at its right end */
+.gtop{position:sticky;left:0;width:min(100%,calc(100vw - 32px));margin:0 0 8px;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px}      /* one line above the schema: the view switch at the left, the invitation in the middle */
 .hint{grid-column:2;text-align:center;font:600 15px/1.2 var(--font-ui);color:#fff}      /* invitation above the schema; steps aside while something is selected */
 .hint span{display:inline-block;animation:hintpulse 1.5s ease-in-out infinite}
 .flow .hint svg{display:block;width:11px;min-width:0;height:14px;margin:4px auto 0;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}      /* small down arrow; sized here because .flow svg is the big diagram */
@@ -155,33 +155,48 @@ body{margin:0;background:var(--bg);-webkit-font-smoothing:antialiased}
    built. Under each cluster's name, the money line becomes a digger with the share built so far and the company line
    its megawatts. Finished clusters are left off. The strip stays in place, faded: it belongs to the transactions. */
 #root.bo #strip{opacity:.3;pointer-events:none}
-#root.bo #arcs,#root.bo #fan,#root.bo #dots,#root.bo #hits,#root.bo .wave,#root.bo .node:not(.site){display:none}
+#root.bo #arcs,#root.bo #fan,#root.bo #hits,#root.bo .wave,#root.bo .node:not(.site){display:none}
 #root.bo .lg,#root.bo .lg-m,#root.bo .lg-c,#root.bo .lg-s,#root.bo .lg-f,#root.bo .lg-r{display:none}
 #root.bo .node.site .am,#root.bo .node.site .ts{display:none}
 #root.bo .node.minor text{opacity:1;pointer-events:auto}
 #root.bo .node.minor .flag{opacity:1}
 #root.bo .node.bo-off{display:none}
+#root.bo #arcs{display:inline}
+#root.bo .arc:not(.bo-arc){display:none}      /* each cluster keeps its own deal arrows: capex and leases in, rented compute out */
+#root.bo .arc.bo-arc{opacity:.08}      /* in shadow, with their dots running dim, until a cluster is chosen */
+#root.bo:not(.bo-focus) #dots{opacity:.22}
+#root.bo.bo-focus .arc.bo-arc{opacity:.05}
+#root.bo.bo-focus .arc.bo-arc.bo-lit{opacity:.62}
+#root.bo .node.bo-end{display:inline}      /* the places at the other ends of those arrows, by name only */
+#root.bo .node.bo-end .am,#root.bo .node.bo-end .ts{display:none}
 .flow .bo,.flow .lgb{display:none}
 #root.bo .bo,#root.bo .lgb{display:inline}
+#root.bo .node .th,#root.bo .node .flag,#root.bo .node .bo{translate:var(--bx,0) var(--by,0)}      /* a label's own place in this view (BOPOS); the pin stays */
+#root.bo.arr .node .th,#root.bo.arr .node .flag,#root.bo.arr .node .bo{cursor:move}
+.arrbox{position:fixed;left:12px;bottom:12px;z-index:60;width:min(440px,calc(100vw - 24px));padding:12px;border:1.5px solid #fff;border-radius:6px;background:#000;color:#fff;font:13px/1.4 var(--font-ui)}
+.arrbox p{margin:0 0 8px}
+.arrbox textarea{box-sizing:border-box;width:100%;height:64px;margin:0 0 8px;padding:6px;border:1px solid var(--soft);border-radius:4px;background:#111;color:#fff;font:12px/1.35 ui-monospace,Menlo,monospace;resize:vertical}
+.arrbox button{margin-right:6px}
 .flow .dig{fill:none;stroke:#fff;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}
 .flow .dig .fill{fill:#fff;stroke:none}
 .flow .dig .soil{stroke:var(--soft)}
 .flow .dig .mound{fill:var(--soft);stroke:none}
+.flow .dig .dig-g{stroke:#4ade80} .flow .dig .dig-g .fill{fill:#4ade80}
 .flow .dig-b{transform-box:view-box;transform-origin:8px -8px;animation:dig 1.4s ease-in-out infinite;animation-delay:var(--d,0s)}      /* leans into the shovel from the hip */
 .flow .dig-d{fill:#fff;stroke:none;opacity:0;animation:toss 1.4s ease-out infinite;animation-delay:var(--d,0s)}
 .flow .dig-d+.dig-d{animation-delay:calc(var(--d,0s) + .08s)}
 @keyframes dig{0%,100%{transform:rotate(0)}35%,55%{transform:rotate(24deg)}80%{transform:rotate(-6deg)}}
 @keyframes toss{0%,58%{opacity:0;transform:translate(0,0)}64%{opacity:1;transform:translate(0,0)}90%{opacity:1;transform:translate(6px,-8px)}100%{opacity:0;transform:translate(8px,-3px)}}
-.flow .bo-pct{font-size:17px;font-weight:700;fill:#fff;font-variant-numeric:tabular-nums}
+.flow .th .bo-pct{display:none;font-variant-numeric:tabular-nums} #root.bo .th .bo-pct{display:inline}
 .flow .bo-mw{font-size:14.5px;fill:var(--soft);font-variant-numeric:tabular-nums}
-.flow .bo-lg{font-size:15px;fill:var(--soft)}
+.flow .bo-own{font-size:15.5px;fill:var(--soft);font-variant-numeric:tabular-nums}
+.flow .bo-own .o{fill:#fff;font-weight:600} .flow .bo-own .i{fill:#fff} .flow .bo-own .r{fill:rgba(255,255,255,.72)}
+.flow .bo-eta{font-size:14px;font-weight:600;fill:#fff}
 .flow .bo-src{font-size:13px;fill:var(--soft);text-decoration:underline}
 .info .bo-st{margin:10px 0 0;font-size:13px}
 .info .note a{color:#fff}
 @media (prefers-reduced-motion:reduce){.flow .dig-b,.flow .dig-d{animation:none}}
-/* Competition: the flow strip as a puzzle. Its two buttons sit at the right end of the "Click any box" line. While a
-   game is on, a bar above the strip holds the round, the score and the names still to be placed. It scrolls with the page: the strip it works on is right underneath it. */
-.gbar{grid-column:3;justify-self:end;display:flex;gap:8px}
+/* Competition: the flow strip as a puzzle, opened from the leaderboard page (index.html#play). While a game is on, a bar above the strip holds the round, the score and the names still to be placed. It scrolls with the page: the strip it works on is right underneath it. */
 .gbtn,.gx{border-radius:999px;border:1.5px solid #fff;background:transparent;color:#fff;font:600 14px/1.15 var(--font-ui);white-space:nowrap;cursor:pointer;transition:background .2s,color .2s}
 .gbtn{padding:8px 18px}
 a.gbtn,a.gx{display:inline-block;text-decoration:none}
@@ -275,7 +290,6 @@ a.gbtn,a.gx{display:inline-block;text-decoration:none}
   .gtop,.cuebar>div{width:100%}
   .gtop{margin-bottom:4px}
   .hint{font-size:13px}
-  .gbar{gap:6px}
   .gbtn{padding:6px 13px;font-size:13px}
   .vbtn{padding:6px 10px;font-size:13px}
   .cue{padding:7px 16px;font-size:13px}
@@ -289,7 +303,7 @@ a.gbtn,a.gx{display:inline-block;text-decoration:none}
 @keyframes turnin{from{opacity:0;transform:translate(-50%,-50%) scale(.85)}}
 @media (prefers-reduced-motion:reduce){.turn i{animation:none;transform:rotate(-45deg)}.turn{transition:none;animation:none}}
 /* Phone held sideways: fit the width instead of scrolling across */
-@media (orientation:landscape) and (max-width:950px){.stage,.flow svg{min-width:0}.wrap{padding:10px 14px 24px}.gtop{margin-bottom:4px}.hint{font-size:13px}.gbar{gap:6px}.gbtn{padding:6px 13px;font-size:13px}.vbtn{padding:6px 10px;font-size:13px}.cue{padding:7px 16px;font-size:13px}}
+@media (orientation:landscape) and (max-width:950px){.stage,.flow svg{min-width:0}.wrap{padding:10px 14px 24px}.gtop{margin-bottom:4px}.hint{font-size:13px}.gbtn{padding:6px 13px;font-size:13px}.vbtn{padding:6px 10px;font-size:13px}.cue{padding:7px 16px;font-size:13px}}
 </style>
 </head>
 <body>
@@ -303,7 +317,6 @@ a.gbtn,a.gx{display:inline-block;text-decoration:none}
 <div class="gtop">
 <div class="vsw" role="group" aria-label="What the map shows"><button id="v-tx" class="vbtn" type="button" aria-pressed="true">Transactions</button><button id="v-bo" class="vbtn" type="button" aria-pressed="false">Build out</button></div>
 <div class="hint"><span>Click any box<svg viewBox="0 0 12 15" width="11" height="14" aria-hidden="true"><path d="M6 1v12M1.500 8.500L6 13l4.500-4.500"/></svg></span></div>
-<div class="gbar"><a id="gboard" class="gbtn" href="leaderboard.html">Leaderboard</a><button id="genter" class="gbtn go" type="button">Enter competition</button></div>
 </div>
 <div class="stage">
 <svg id="map" viewBox="0 0 1210 925" role="img" aria-labelledby="mt md">
@@ -569,9 +582,11 @@ a.gbtn,a.gx{display:inline-block;text-decoration:none}
     if(anc==='start'){x=x0; th.setAttribute('x',x0+w+FGAP);}
     else if(anc==='end'){x=x0-w; th.setAttribute('x',x0-w-FGAP);}
     else {
-      th.setAttribute('x',x0+(w+FGAP)/2);
+      /* in Build out the share after the name grows leftwards: the text ends where the name alone ends, at the width of the final share */
+      var p=BO&&th.querySelector('.bo-pct'), pl=p?p.getComputedTextLength():0, pf=p?+th.getAttribute('data-pw')||pl:0;
       var tw=th.getComputedTextLength(); if(!(tw>0)){f.setAttribute('display','none'); return;}
-      x=x0+(w+FGAP)/2-tw/2-FGAP-w;
+      var s=x0+(w+FGAP)/2-(tw-pl)/2-pf;
+      th.setAttribute('x',(s+tw/2).toFixed(1)); x=s-FGAP-w;
     }
     f.removeAttribute('display');
     f.setAttribute('transform','translate('+x.toFixed(1)+','+(cy-FH/2).toFixed(1)+')');
@@ -604,6 +619,12 @@ a.gbtn,a.gx{display:inline-block;text-decoration:none}
   var BO=false, DC=null, DCN={}, BOE={}, boSel=null, boWait=null, boGen=0, DGS=1.4, DGW=31*1.4, BOSRC='https://epoch.ai/data/ai-data-centers';
   var mapg=$('mapg'), hintTx=document.querySelector('.hint span').firstChild, HINT=hintTx.nodeValue;
   function mw(v){return Math.round(v).toLocaleString('en-US');}
+  /* time left to the full build Epoch AI projects, counted from the day the page is read */
+  function boEta(d,spoken){
+    var p=d.split('-'), m=Math.round((new Date(+p[0],+p[1]-1,+p[2])-new Date())/864e5/30.44);
+    if(spoken) return m<1?'estimated completion within a month':'estimated completion in '+m+(m===1?' month':' months');
+    return m<1?'ETA <1 mo.':'ETA '+m+' mo.';
+  }
   function boDate(d,day){var p=d.split('-'); return (day?+p[2]+' ':'')+MN[+p[1]-1]+' '+p[0];}
   function svgEl(tag,cls,at){var x=document.createElementNS(NS,tag); if(cls) x.setAttribute('class',cls); for(var k in at) x.setAttribute(k,at[k]); return x;}
   function boLoad(done){
@@ -615,52 +636,76 @@ a.gbtn,a.gx{display:inline-block;text-decoration:none}
     }).catch(function(){DC=null;}).then(function(){var a=boWait; boWait=null; a.forEach(function(f){f();});});
   }
   /* A little worker digging, 31 wide before scaling by DGS, standing on the ground line at y=0 and facing right: legs, then the body and
-     shovel that swing from the hip, two clods of soil thrown onto the mound. */
+     shovel that swing from the hip, two clods of soil thrown onto the mound. A green copy of the worker over the white one is cut off at
+     the share built, from the bottom of the shovel (y=3) to the top of the head (y=-21.6); the cut stays level while he swings. */
   function digger(i){
-    var d=svgEl('g','dig',{style:'--d:'+(-i*0.37).toFixed(2)+'s','aria-hidden':'true'}), b=svgEl('g','dig-b');
+    var d=svgEl('g','dig',{style:'--d:'+(-i*0.37).toFixed(2)+'s','aria-hidden':'true'});
+    function worker(g){
+      var b=svgEl('g','dig-b');
+      g.appendChild(svgEl('path',null,{d:'M5 0L8 -8L11 0'}));
+      b.appendChild(svgEl('path',null,{d:'M8 -8L9 -15.5M9 -13.5L14.5 -10.5M9 -13.5L16.5 -8.5M12 -15L20 -2.5'}));
+      b.appendChild(svgEl('circle','fill',{cx:9.6,cy:-18.8,r:2.6}));
+      b.appendChild(svgEl('path','fill',{d:'M18.2 -3.6L22.6 -0.2L20.4 2.2Z'}));
+      g.appendChild(b); return g;
+    }
+    var cp=svgEl('clipPath',null,{id:'dgc'+i}), lvl=cp.appendChild(svgEl('rect',null,{x:-5,y:3,width:40,height:0}));
+    d.appendChild(cp);
     d.appendChild(svgEl('path','soil',{d:'M0 0H19'}));
     d.appendChild(svgEl('path','mound',{d:'M23 0.8Q27 -4.6 31 0.8Z'}));
-    d.appendChild(svgEl('path',null,{d:'M5 0L8 -8L11 0'}));
-    b.appendChild(svgEl('path',null,{d:'M8 -8L9 -15.5M9 -13.5L14.5 -10.5M9 -13.5L16.5 -8.5M12 -15L20 -2.5'}));
-    b.appendChild(svgEl('circle','fill',{cx:9.6,cy:-18.8,r:2.6}));
-    b.appendChild(svgEl('path','fill',{d:'M18.2 -3.6L22.6 -0.2L20.4 2.2Z'}));
-    d.appendChild(b);
+    worker(d);
+    d.appendChild(worker(svgEl('g','dig-g',{'clip-path':'url(#dgc'+i+')'})));
     d.appendChild(svgEl('circle','dig-d',{cx:21,cy:-1,r:1.2}));
     d.appendChild(svgEl('circle','dig-d',{cx:22.5,cy:-0.5,r:1}));
-    return d;
+    d.lvl=lvl; return d;
   }
-  /* under the name of each cluster still being built: the digger and the share built, then the megawatts */
+  function digFill(e,p){var h=24.6*Math.max(0,Math.min(1,p)); e.dig.lvl.setAttribute('y',(3-h).toFixed(2)); e.dig.lvl.setAttribute('height',h.toFixed(2));}
+  /* For each cluster still being built: the share built after its name; under it the digger with the time left stacked over the
+     full build's megawatts; then the owner and the money in and out. The digger and the megawatts are sized by the full build, from 0.8
+     for the smallest to 1.3 for the largest (by the square root, so the big sites don't crowd the rest); its head stays just under the name. */
   function boBuild(){
+    var live=Object.keys(DCN).filter(function(n){return !(DCN[n].readiness_pct>=100);}), sq=function(n){return Math.sqrt(DCN[n].it_power_mw_target);};
+    var lo=Math.min.apply(null,live.map(sq)), hi=Math.max.apply(null,live.map(sq));
     Object.keys(DCN).forEach(function(n,i){
       var c=DCN[n], g=$('n-'+n), am=g.querySelector('.am'), ts=g.querySelector('.ts'), b=svgEl('g','bo'), e={c:c,b:b,am:am,v:c.readiness_pct};
       if(c.readiness_pct>=100){g.classList.add('bo-off'); return;}
-      e.dig=digger(i);
-      e.pct=svgEl('text','bo-pct',{'dominant-baseline':'central',y:+am.getAttribute('y')+9});
-      e.mw=svgEl('text','bo-mw',{'dominant-baseline':'central',x:ts.getAttribute('x'),y:+ts.getAttribute('y')+16,'text-anchor':ts.getAttribute('text-anchor')});
-      e.mw.textContent=mw(c.it_power_mw_current)+' of '+mw(c.it_power_mw_target)+' MW';
-      [e.dig,e.pct,e.mw].forEach(function(x){b.appendChild(x);});
+      var ay=+am.getAttribute('y'), k=hi>lo?0.8+0.5*(sq(n)-lo)/(hi-lo):1, gy=ay-9.7+21.9*DGS*k;
+      e.arcs=['c-'+n,'g-'+n].filter(function(a){return E[a];});
+      e.arcs.forEach(function(a){$(a).classList.add('bo-arc'); E[a].forEach(function(p){if(p!==n) $('n-'+p).classList.add('bo-end');});});
+      e.k=k; e.gy=gy; e.dig=digger(i);
+      e.pct=g.querySelector('.th').appendChild(svgEl('tspan','bo-pct'));
+      var my=gy-3*k;
+      e.mw=svgEl('text','bo-mw',{'dominant-baseline':'central',y:my.toFixed(1),style:'font-size:'+(14.5*k).toFixed(1)+'px'});
+      e.mw.textContent=mw(c.it_power_mw_target)+' MW';
+      e.eta=svgEl('text','bo-eta',{'dominant-baseline':'central',y:(my-9.25-7.25*k).toFixed(1)});
+      e.eta.textContent=boEta(c.target_date);
+      e.own=svgEl('text','bo-own',{'dominant-baseline':'central',x:ts.getAttribute('x'),y:(gy+12+7*k).toFixed(1),'text-anchor':ts.getAttribute('text-anchor')});
+      var io=[];
+      if(c.owner) e.own.appendChild(svgEl('tspan','o')).textContent=c.owner;
+      e.arcs.forEach(function(a){
+        var t=fmt(ARC[a].x,ARC[a].ap&&ARC[a].x<20)+(E[a][1]===n?' in':' out');
+        if(e.own.firstChild) e.own.appendChild(document.createTextNode(' \u00b7 '));
+        e.own.appendChild(svgEl('tspan',E[a][1]===n?'i':'r')).textContent=t; io.push(t);
+      });
+      [e.dig,e.eta,e.mw,e.own].forEach(function(x){b.appendChild(x);});
       g.appendChild(b); BOE[n]=e;
-      g.setAttribute('data-bo',INFO[n][0]+': '+(c.readiness_pct==null?'readiness unknown':Math.round(c.readiness_pct)+'% built')+', '+e.mw.textContent);
+      g.setAttribute('data-bo',INFO[n][0]+': '+(c.readiness_pct==null?'readiness unknown':Math.round(c.readiness_pct)+'% built')+', '+mw(c.it_power_mw_current)+' of '+mw(c.it_power_mw_target)+' MW, '+boEta(c.target_date,true)+(c.owner?', owned by '+c.owner:'')+(io.length?', '+io.join(', '):''));
     });
     var L=svgEl('g','lgb'), y=731;
-    L.appendChild(digger(0));
-    L.appendChild(svgEl('text','bo-lg',{y:y,'dominant-baseline':'central'})).textContent='Share of planned IT power online now. Finished sites are not shown.';
-    var a=svgEl('a',null,{href:BOSRC,target:'_blank',rel:'noopener'}); a.appendChild(svgEl('text','bo-src',{y:y,'dominant-baseline':'central'})).textContent='Data: Epoch AI, AI data centers (CC BY), as of '+boDate(DC.today,true);
+    var a=svgEl('a',null,{href:BOSRC,target:'_blank',rel:'noopener'}); a.appendChild(svgEl('text','bo-src',{x:116,y:y,'dominant-baseline':'central'})).textContent='Data: Epoch AI, AI data centers (CC BY), as of '+boDate(DC.today,true);
     L.appendChild(a); mapg.appendChild(L);
   }
-  /* place the diggers next to their numbers; text has to be on screen to be measured, so this runs while the view is up */
+  /* place the diggers next to their stacked numbers; text has to be on screen to be measured, so this runs while the view is up */
   function boLayout(){
     Object.keys(BOE).forEach(function(n){
-      var e=BOE[n], x=+e.am.getAttribute('x'), anc=e.am.getAttribute('text-anchor'), old=e.pct.textContent, bx;
-      e.pct.textContent=e.v==null?'\u2013':Math.round(e.v)+'%'; var tw=e.pct.getComputedTextLength(); e.pct.textContent=old||e.pct.textContent;
-      bx=anc==='start'?x:anc==='end'?x-tw-8-DGW:x-(DGW+8+tw)/2;
-      e.dig.setAttribute('transform','translate('+bx.toFixed(1)+' '+(+e.am.getAttribute('y')+19)+') scale('+DGS+')');
-      e.pct.setAttribute('x',(bx+DGW+8).toFixed(1));
+      var e=BOE[n], x=+e.am.getAttribute('x'), anc=e.am.getAttribute('text-anchor'), bx;
+      var tw=Math.max(e.eta.getComputedTextLength(),e.mw.getComputedTextLength()), dw=DGW*e.k, gap=8*e.k;
+      bx=anc==='start'?x:anc==='end'?x-tw-gap-dw:x-(dw+gap+tw)/2;
+      e.dig.setAttribute('transform','translate('+bx.toFixed(1)+' '+e.gy.toFixed(1)+') scale('+(DGS*e.k).toFixed(3)+')');
+      e.eta.setAttribute('x',(bx+dw+gap).toFixed(1)); e.mw.setAttribute('x',(bx+dw+gap).toFixed(1));
+      var old=e.pct.textContent; e.pct.textContent=', '+(e.v==null?'\u2013':Math.round(e.v)+'%');
+      e.pct.parentNode.setAttribute('data-pw',e.pct.getComputedTextLength()); e.pct.textContent=old;
     });
-    var k=mapg.querySelector('.lgb').children, at=116;      /* on the line of the transactions legend */
-    k[0].setAttribute('transform','translate('+at+' 742) scale('+DGS+')'); at+=DGW+10;
-    k[1].setAttribute('x',at); at+=k[1].getComputedTextLength()+28;
-    k[2].firstChild.setAttribute('x',at);
+    placeFlags();
   }
   /* the shares count up from nothing to today's, one cluster after another, while the diggers work */
   function boPlay(){
@@ -672,18 +717,27 @@ a.gbtn,a.gx{display:inline-block;text-decoration:none}
       list.forEach(function(n,i){
         var e=BOE[n], k=motion?Math.max(0,Math.min(1,(ts-t0-i*140)/1500)):1, q=1-Math.pow(1-k,3);
         if(k<1) busy=true;
-        e.pct.textContent=e.v==null?'\u2013':Math.round(e.v*q)+'%';
+        e.pct.textContent=', '+(e.v==null?'\u2013':Math.round(e.v*q)+'%'); digFill(e,(e.v||0)*q/100);
+        if(e.pct.parentNode.getAttribute('text-anchor')==='middle') placeFlag(n);
       });
       if(busy) requestAnimationFrame(frame);
     }
     requestAnimationFrame(frame);
   }
+  /* dots running along the deal arrows, as in the transactions view: all of them in shadow, or the chosen cluster's */
+  function boStream(){
+    gen++; layer.textContent='';
+    if(!motion||!BO||!DC) return;
+    stream(boSel?BOE[boSel].arcs:[].concat.apply([],Object.keys(BOE).map(function(n){return BOE[n].arcs;})),{},gen);
+  }
   /* a cluster's details, in the panel under the map */
   function boPick(n){
-    if(boSel){$('n-'+boSel).classList.remove('sel'); $('n-'+boSel).setAttribute('aria-pressed','false');}
-    if(!n||n===boSel||!DCN[n]){boSel=null; panel.hidden=true; panel.textContent=''; return;}
+    if(boSel){$('n-'+boSel).classList.remove('sel'); $('n-'+boSel).setAttribute('aria-pressed','false'); BOE[boSel].arcs.forEach(function(a){$(a).classList.remove('bo-lit');});}
+    root.classList.remove('bo-focus');
+    if(!n||n===boSel||!BOE[n]){boSel=null; panel.hidden=true; panel.textContent=''; if(BO) boStream(); return;}
+    root.classList.add('bo-focus'); BOE[n].arcs.forEach(function(a){$(a).classList.add('bo-lit');});
     var c=DCN[n], g=$('n-'+n), dl=el('dl'), nm=c.next_milestone;
-    boSel=n; g.classList.add('sel'); g.setAttribute('aria-pressed','true'); panel.textContent='';
+    boSel=n; g.classList.add('sel'); g.setAttribute('aria-pressed','true'); panel.textContent=''; boStream();
     function row(k,v){dl.appendChild(el('dt',k)); dl.appendChild(el('dd',v));}
     var close=el('button','\u00d7'); close.setAttribute('aria-label','Close');
     close.addEventListener('click',function(ev){ev.stopPropagation(); boPick(null); g.focus();});
@@ -691,12 +745,17 @@ a.gbtn,a.gx{display:inline-block;text-decoration:none}
     panel.appendChild(el('p',c.sites.join(', ')+(c.owner?' \u00b7 owner '+c.owner:'')+(c.users?' \u00b7 used by '+c.users:''),'who'));
     row('Built',c.readiness_pct==null?'Not known':c.readiness_pct+'% of planned IT power ('+mw(c.it_power_mw_current)+' of '+mw(c.it_power_mw_target)+' MW)');
     row('Stage',STAGE[c.stage]||'Not known');
+    BOE[n].arcs.forEach(function(a){row(E[a][1]===n?'Money in':'Money out',ARC[a].v+' ('+ARC[a].n.toLowerCase()+')');});
     row('Buildings',c.buildings_live+' of '+c.buildings_total+' operational');
     row('Next step',nm?boDate(nm.date)+': '+mw(nm.it_power_mw)+' MW, '+nm.buildings+' buildings':'None planned beyond today');
-    row('Full build',boDate(c.target_date)+(c.target_date>DC.today?' (projected)':''));
+    row('Full build',boDate(c.target_date)+(c.target_date>DC.today?' (projected), '+boEta(c.target_date):''));
     panel.appendChild(dl);
     panel.appendChild(el('h3','Latest from Epoch AI, '+boDate(c.as_of,true)));
     panel.appendChild(el('p',c.latest_status,'bo-st'));
+    var deals=[], seen={};
+    BOE[n].arcs.forEach(function(a){ARC[a].deals.forEach(function(r){if(!seen[r[1]]){seen[r[1]]=1; deals.push(r);}});});
+    deals.sort(function(a,b){return when(b[0])-when(a[0]);});
+    if(deals.length) panel.appendChild(dealList('Deals behind its arrows',deals));
     var note=el('p','Source: ','note'), a=el('a','Epoch AI, AI data centers'); a.href=BOSRC; a.target='_blank'; a.rel='noopener';
     note.appendChild(a); note.appendChild(document.createTextNode(' (CC BY), pulled '+boDate(DC.today,true)+'. Built is the IT power online today as a share of the furthest-future capacity Epoch AI projects for the site.'));
     panel.appendChild(note); panel.hidden=false;
@@ -708,9 +767,9 @@ a.gbtn,a.gx{display:inline-block;text-decoration:none}
     BO=on; $('v-tx').setAttribute('aria-pressed',String(!on)); $('v-bo').setAttribute('aria-pressed',String(on));
     history.replaceState(null,'',location.pathname+location.search+(on?'#build-out':''));
     if(!on){
-      boGen++; boPick(null); root.classList.remove('bo'); hintTx.nodeValue=HINT;
+      boGen++; boPick(null); root.classList.remove('bo'); hintTx.nodeValue=HINT; if(arrBox) arrBox.hidden=true;
       Object.keys(BOE).forEach(function(n){$('n-'+n).setAttribute('aria-label',$('n-'+n).getAttribute('data-al-tx'));});
-      resume(); return;
+      placeFlags(); resume(); return;
     }
     reset(); root.classList.add('bo');
     hintTx.nodeValue='Loading the build-out data\u2026';
@@ -719,8 +778,49 @@ a.gbtn,a.gx{display:inline-block;text-decoration:none}
       if(!DC){hintTx.nodeValue='The build-out data could not be loaded'; return;}
       hintTx.nodeValue='Click any data center';
       Object.keys(BOE).forEach(function(n){var g=$('n-'+n); if(!g.hasAttribute('data-al-tx')) g.setAttribute('data-al-tx',g.getAttribute('aria-label')); g.setAttribute('aria-label',g.getAttribute('data-bo'));});
-      boLayout(); boPlay();
+      boShift(); boLayout(); boPlay(); boStream(); if(arrBox) arrBox.hidden=false;
     });
+  }
+  /* Arrange mode, for laying the labels out by hand: open the page with ?arrange, go to Build out and drag a name, its
+     digger or its numbers, or the name of a place at the other end of the deal arrows. The offsets are kept in this browser and shown in a box, to be copied into BOPOS. */
+  var BOPOS={ell:[-64,90],mtp:[-3,-29],ncl:[-68,4],mem:[3,42],ric:[-198,4],nva:[5,0],nyc:[5,44],bay:[-16,49],sea:[-13,26]}, ARR=/[?&]arrange(&|=|$)/.test(location.search), boArr=null, boDrag=null, boDragged=0, arrBox=null;
+  function boShift(){
+    Object.keys(INFO).forEach(function(n){var o=(boArr||BOPOS)[n]||[0,0], g=$('n-'+n); g.style.setProperty('--bx',o[0]+'px'); g.style.setProperty('--by',o[1]+'px');});
+  }
+  function arrSave(){
+    try{localStorage.setItem('usasilicon.bopos',JSON.stringify(boArr));}catch(e){}
+    arrBox.querySelector('textarea').value=JSON.stringify(boArr);
+  }
+  if(ARR){
+    try{boArr=JSON.parse(localStorage.getItem('usasilicon.bopos')||'null');}catch(e){}
+    if(!boArr) boArr=JSON.parse(JSON.stringify(BOPOS));
+    root.classList.add('arr');
+    arrBox=el('div',null,'arrbox'); arrBox.hidden=true;
+    arrBox.appendChild(el('p','Arrange mode: drag any name, digger or number to move its label (the Seattle, Bay Area and New York names too); the pin stays. When it looks right, copy the positions and paste them into the chat.'));
+    var ta=el('textarea'); ta.readOnly=true; ta.setAttribute('aria-label','Label positions'); arrBox.appendChild(ta);
+    var cp=el('button','Copy positions'), rs=el('button','Reset all'); cp.className=rs.className='vbtn'; cp.type=rs.type='button';
+    cp.addEventListener('click',function(){
+      var done=function(){cp.textContent='Copied'; setTimeout(function(){cp.textContent='Copy positions';},1500);};
+      if(navigator.clipboard) navigator.clipboard.writeText(ta.value).then(done,function(){ta.select(); document.execCommand('copy'); done();});
+      else {ta.select(); document.execCommand('copy'); done();}
+    });
+    rs.addEventListener('click',function(){boArr={}; arrSave(); boShift();});
+    arrBox.appendChild(cp); arrBox.appendChild(rs); document.body.appendChild(arrBox); arrSave();
+    svg.addEventListener('pointerdown',function(ev){
+      if(!BO||!DC||ev.button>0||!ev.target.closest) return;
+      var t=ev.target.closest('.th,.flag,.bo'), g=t&&t.closest('.node'), n=g&&g.id.slice(2); if(!n||!(BOE[n]||g.classList.contains('bo-end'))) return;
+      ev.preventDefault(); svg.setPointerCapture(ev.pointerId);
+      boDrag={n:n,g:g,x:ev.clientX,y:ev.clientY,o:(boArr[n]||[0,0]).slice(),s:mapg.getScreenCTM().a,moved:false};
+    });
+    svg.addEventListener('pointermove',function(ev){
+      var d=boDrag; if(!d) return;
+      var dx=(ev.clientX-d.x)/d.s, dy=(ev.clientY-d.y)/d.s, v=[Math.round(d.o[0]+dx),Math.round(d.o[1]+dy)];
+      if(Math.abs(dx)+Math.abs(dy)>2) d.moved=true;
+      boArr[d.n]=v; d.g.style.setProperty('--bx',v[0]+'px'); d.g.style.setProperty('--by',v[1]+'px');
+    });
+    svg.addEventListener('pointerup',function(){if(!boDrag) return; if(boDrag.moved){boDragged=Date.now(); arrSave();} boDrag=null;});
+    svg.addEventListener('pointercancel',function(){boDrag=null;});
+    svg.addEventListener('click',function(ev){if(Date.now()-boDragged<300) ev.stopPropagation();},true);      /* the click that ends a drag opens nothing */
   }
   $('v-tx').addEventListener('click',function(){setView(false);});
   $('v-bo').addEventListener('click',function(){setView(true);});
@@ -1015,7 +1115,7 @@ a.gbtn,a.gx{display:inline-block;text-decoration:none}
   function leave(){
     if(!G.on) return;
     clean(); G={on:false}; hud.hidden=true; resume();
-    $('genter').focus({preventScroll:true});
+    $('v-tx').focus({preventScroll:true});
   }
   /* clicks and keys on the strip during a game (wired from the diagram's own click and keydown listeners above) */
   function gclick(ev){
@@ -1029,7 +1129,6 @@ a.gbtn,a.gx{display:inline-block;text-decoration:none}
     ev.preventDefault();
     if(G.round===2) tryFlow(g.id); else if(G.pick&&!G.named[g.id]) tryName(G.pick,g.id); else look(g.id);
   }
-  $('genter').addEventListener('click',openForm);
   $('gexit').addEventListener('click',leave);
   tray.addEventListener('pointerdown',function(ev){
     var c=ev.target.closest('.gchip'); if(!c||G.wait||ev.button>0) return;
