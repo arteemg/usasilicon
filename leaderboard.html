@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="color-scheme" content="dark">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Leaderboard · GPU financing competition</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&display=swap">
+<style>
+:root{--bg:#000;--ink:#fff;--ret:#ff8a5c;--soft:rgba(255,255,255,.78);--font-ui:"Archivo",system-ui,-apple-system,"Segoe UI",sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 var(--font-ui);-webkit-font-smoothing:antialiased}
+main{max-width:640px;margin:0 auto;padding:28px 18px 40px}
+.top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin:0 0 6px}
+h1{margin:0;font-size:24px;font-weight:600}
+.sub{margin:0 0 18px;color:var(--soft);font-size:14px}
+.acts{display:flex;gap:8px}
+.gbtn{display:inline-block;padding:8px 18px;border-radius:999px;border:1.5px solid #fff;background:transparent;color:#fff;font:600 14px/1.15 var(--font-ui);text-decoration:none;white-space:nowrap;cursor:pointer;transition:background .2s,color .2s}
+.gbtn.go{background:#fff;color:#000}
+.gbtn:hover{background:#fff;color:#000}
+.gbtn.go:hover{background:#e9e9e9}
+.gbtn:focus-visible{outline:2px solid #fff;outline-offset:3px}
+#note{margin:0 0 14px;color:var(--soft);font-size:13.5px}
+.gtab{width:100%;margin:0 0 14px;border-collapse:collapse;font-size:15px;font-variant-numeric:tabular-nums}
+.gtab[hidden]{display:none}
+.gtab th{padding:0 0 6px;text-align:left;font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--soft)}
+.gtab td{padding:9px 0;border-top:1px solid rgba(255,255,255,.14);vertical-align:baseline}
+.gtab th:first-child,.gtab td:first-child{width:44px;padding-left:8px;color:var(--soft)}
+.gtab th:last-child,.gtab td:last-child{padding-right:8px}
+.gtab th:nth-child(n+3),.gtab td:nth-child(n+3){padding-left:14px;text-align:right;white-space:nowrap}
+.gtab td:nth-child(2){font-weight:600;overflow-wrap:anywhere}
+.gtab td:nth-child(3){font-weight:600}
+.gtab td:nth-child(4){color:var(--soft)}
+.gtab a{margin-left:7px;font-weight:400;color:var(--soft);text-decoration:none}
+.gtab a:hover,.gtab a:focus-visible{color:#fff;text-decoration:underline}
+.gtab tr.me td{background:rgba(255,255,255,.1)}
+.gtab tr.me td:first-child{color:#fff}
+@media (max-width:480px){main{padding:20px 14px 32px}h1{font-size:21px}.gtab{font-size:14px}.gbtn{padding:6px 13px;font-size:13px}}
+</style>
+</head>
+<body>
+<main>
+<div class="top">
+<h1>Leaderboard</h1>
+<div class="acts"><a class="gbtn" href="./">Back to the map</a><a class="gbtn go" href="./#play">Play</a></div>
+</div>
+<p class="sub">GPU financing competition: name each box, then find where each orange arrow ends. Each player&rsquo;s best game; highest score first, fastest time between equal scores.</p>
+<p id="note" aria-live="polite">Loading&hellip;</p>
+<table id="board" class="gtab" hidden><thead><tr><th scope="col">#</th><th scope="col">Player</th><th scope="col">Score</th><th scope="col">Time</th></tr></thead><tbody id="rows"></tbody></table>
+</main>
+<script>
+/* The shared leaderboard (the service in leaderboard/server.js, on Railway). The game page (index.html) keeps the
+   player, a score that could not be sent yet, and this device's own best games in localStorage under "usasilicon.";
+   this page reads the same keys. A waiting score is sent first, so a game finished a moment ago is on the board.
+   If the service cannot be reached, the games played on this device are listed instead. */
+(function(){
+  var API='https://leaderboard-production-7c03f1dd.up.railway.app', HANDLE=/^[A-Za-z0-9_]{1,15}$/;
+  var $=function(id){return document.getElementById(id);};
+  function el(tag,text,cls){var x=document.createElement(tag); if(text!=null) x.textContent=text; if(cls) x.className=cls; return x;}
+  function load(k){try{var s=localStorage.getItem('usasilicon.'+k); if(s) return JSON.parse(s);}catch(e){} return null;}
+  function save(k,v){try{localStorage.setItem('usasilicon.'+k,JSON.stringify(v));}catch(e){}}
+  function pkey(p){return p.x?'@'+p.x.toLowerCase():'n:'+p.n.toLowerCase();}
+  function mmss(ms){var s=Math.floor(ms/1000); return Math.floor(s/60)+':'+(s%60<10?'0':'')+s%60;}
+  function rows(a){
+    return (Array.isArray(a)?a:[]).filter(function(e){return e&&typeof e.n==='string'&&e.n&&typeof e.s==='number'&&typeof e.t==='number';})
+      .sort(function(a,b){return b.s-a.s||a.t-b.t;});
+  }
+  /* one request; done(error, answer, status) is called exactly once; gives up after 8 seconds */
+  function api(method,body,done){
+    var ctl=window.AbortController?new AbortController():null, status=0, over=false,
+        end=function(err,j){if(over) return; over=true; clearTimeout(timer); done(err,j,status);},
+        timer=setTimeout(function(){if(ctl) ctl.abort(); end('timeout');},8000);
+    if(!window.fetch){end('unsupported'); return;}
+    fetch(API+'/scores',{method:method,headers:body?{'Content-Type':'application/json'}:undefined,body:body?JSON.stringify(body):undefined,signal:ctl?ctl.signal:undefined})
+      .then(function(r){status=r.status; return r.json();})
+      .then(function(j){if(status>=200&&status<300) end(null,j); else end(j&&j.error||'refused');},function(){end('unreachable');});
+  }
+  /* send the waiting score, as the game page does: it stays waiting only if the service could not be reached or was busy */
+  function flush(then){
+    var w=load('pending');
+    if(!w||typeof w.n!=='string'||typeof w.s!=='number'){then(); return;}
+    api('POST',{n:w.n,x:w.x,s:w.s,t:w.t,k:w.k},function(err,j,status){
+      var refused=!!err&&status>=400&&status<500&&status!==429, now=load('pending');
+      if((!err||refused)&&now&&now.d===w.d) save('pending',null);
+      then();
+    });
+  }
+  function list(a){
+    var p=load('player'), mk=p&&typeof p.n==='string'&&p.n?pkey({n:p.n,x:typeof p.x==='string'&&HANDLE.test(p.x)?p.x:''}):'', tb=$('rows');
+    tb.textContent='';
+    a.forEach(function(e,i){
+      var tr=el('tr',null,pkey(e)===mk?'me':''), who=el('td',e.n.slice(0,24));
+      if(typeof e.x==='string'&&HANDLE.test(e.x)){var l=el('a','@'+e.x); l.href='https://x.com/'+e.x; l.target='_blank'; l.rel='noopener noreferrer'; who.appendChild(l);}
+      tr.appendChild(el('td',i+1)); tr.appendChild(who); tr.appendChild(el('td',e.s)); tr.appendChild(el('td',mmss(e.t))); tb.appendChild(tr);
+    });
+    $('board').hidden=!a.length;
+  }
+  flush(function(){api('GET',null,function(err,j){
+    var a;
+    if(err||!j||!Array.isArray(j.scores)){
+      a=rows(load('board')).slice(0,50); list(a);
+      $('note').textContent='The shared leaderboard could not be reached.'+(a.length?' These are the games played on this device.':' Try again in a moment.');
+    } else {
+      a=rows(j.scores); list(a);
+      $('note').textContent=!a.length?'No scores yet. Finish both rounds to get on the board.':(j.total>a.length?'Top '+a.length+' of '+j.total+' players.':j.total+(j.total===1?' player.':' players.'));
+    }
+  });});
+})();
+</script>
+</body>
+</html>

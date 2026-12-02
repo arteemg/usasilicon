@@ -149,6 +149,7 @@ body{margin:0;background:var(--bg);-webkit-font-smoothing:antialiased}
 .gbar{grid-column:3;justify-self:end;display:flex;gap:8px}
 .gbtn,.gx{border-radius:999px;border:1.5px solid #fff;background:transparent;color:#fff;font:600 14px/1.15 var(--font-ui);white-space:nowrap;cursor:pointer;transition:background .2s,color .2s}
 .gbtn{padding:8px 18px}
+a.gbtn,a.gx{display:inline-block;text-decoration:none}
 .gbtn.go{background:#fff;color:#000}
 .gbtn.go:hover{background:#e9e9e9}
 .gx{padding:4px 12px;font-size:12.5px;border-width:1px}
@@ -205,16 +206,14 @@ body{margin:0;background:var(--bg);-webkit-font-smoothing:antialiased}
   .gtray{margin-top:6px;gap:6px}
   .gchip,.gghost{padding:9px 14px;font-size:14px}
   dialog.gdlg{padding:14px 18px}
-  dialog.gdlg:not(.rot){max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px)}
+  dialog.gdlg{max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px)}
   dialog.gdlg p{margin-bottom:10px}
   #gform{margin-top:12px}      /* near the top of the screen, clear of the phone's keyboard */
 }
 @media (prefers-reduced-motion:reduce){.gchip.bad{animation:none}#root.game .sstep.gput .sret,.flow .gstub.gact .sret{animation:none}.flow .gstub{transition:none}}
-/* The sign-up form and the leaderboard are dialogs on top of the page. The form always stands upright, the way the
-   phone's keyboard does; the leaderboard is turned with the page on a phone held upright (.rot). */
+/* The sign-up form is a dialog on top of the page. It always stands upright, the way the phone's keyboard does. */
 .gdlg{width:min(420px,calc(100vw - 32px));max-height:calc(100vh - 32px);max-height:calc(100dvh - 32px);padding:20px 22px 18px;border:1px solid rgba(255,255,255,.55);border-radius:14px;background:#000;color:#fff;font:14px/1.45 var(--font-ui);overflow:auto}
 .gdlg::backdrop{background:rgba(0,0,0,.74)}
-.gdlg.rot{inset:50% auto auto 50%;margin:0;transform:translate(-50%,-50%) rotate(90deg);width:min(480px,calc(100vh - 32px));max-width:none;max-height:calc(100vw - 32px)}
 .gdlg h2{margin:0 0 4px;font-size:18px;font-weight:600}
 .gdlg p{margin:0 0 14px;color:var(--soft);font-size:13px}
 .gdlg label{display:block;margin:0 0 5px;font-size:13px;font-weight:600}
@@ -225,20 +224,6 @@ body{margin:0;background:var(--bg);-webkit-font-smoothing:antialiased}
 .gdlg input[aria-invalid=true]{border-color:var(--ret)}
 .gdlg .gerr{min-height:1.45em;margin:0 0 10px;color:var(--ret)}
 .gact{display:flex;justify-content:flex-end;gap:8px}
-.gtab{width:100%;margin:0 0 14px;border-collapse:collapse;font-size:13.5px;font-variant-numeric:tabular-nums}
-.gtab[hidden]{display:none}
-.gtab th{padding:0 0 5px;text-align:left;font-size:11.5px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--soft)}
-.gtab td{padding:7px 0;border-top:1px solid rgba(255,255,255,.14);vertical-align:baseline}
-.gtab th:first-child,.gtab td:first-child{width:38px;padding-left:8px;color:var(--soft)}
-.gtab th:last-child,.gtab td:last-child{padding-right:8px}
-.gtab th:nth-child(n+3),.gtab td:nth-child(n+3){padding-left:14px;text-align:right;white-space:nowrap}
-.gtab td:nth-child(2){font-weight:600;overflow-wrap:anywhere}
-.gtab td:nth-child(3){font-weight:600}
-.gtab td:nth-child(4){color:var(--soft)}
-.gtab a{margin-left:7px;font-weight:400;color:var(--soft);text-decoration:none}
-.gtab a:hover,.gtab a:focus-visible{color:#fff;text-decoration:underline}
-.gtab tr.me td{background:rgba(255,255,255,.1)}
-.gtab tr.me td:first-child{color:#fff}
 /* Phone held upright: the whole page is turned 90 degrees clockwise and laid out as a landscape screen (as wide as the
    phone is tall), so the diagram fills the long side and nothing scrolls sideways. Scrolling happens inside #rot. */
 .turn{display:none}
@@ -281,7 +266,7 @@ body{margin:0;background:var(--bg);-webkit-font-smoothing:antialiased}
 <div class="wrap flow" id="root">
 <div class="gtop">
 <div class="hint"><span>Click any box<svg viewBox="0 0 12 15" width="11" height="14" aria-hidden="true"><path d="M6 1v12M1.500 8.500L6 13l4.500-4.500"/></svg></span></div>
-<div class="gbar"><button id="gboard" class="gbtn" type="button">Leaderboard</button><button id="genter" class="gbtn go" type="button">Enter competition</button></div>
+<div class="gbar"><a id="gboard" class="gbtn" href="leaderboard.html">Leaderboard</a><button id="genter" class="gbtn go" type="button">Enter competition</button></div>
 </div>
 <div class="stage">
 <svg id="map" viewBox="0 0 1210 925" role="img" aria-labelledby="mt md">
@@ -344,12 +329,6 @@ body{margin:0;background:var(--bg);-webkit-font-smoothing:antialiased}
 <p id="gerr" class="gerr" role="alert"></p>
 <div class="gact"><button id="gcancel" class="gbtn" type="button">Cancel</button><button class="gbtn go" type="submit">Start</button></div>
 </form>
-</dialog>
-<dialog id="glb" class="gdlg" aria-labelledby="glbh">
-<h2 id="glbh">Leaderboard</h2>
-<p id="glbn" aria-live="polite"></p>
-<table id="glbt" class="gtab"><thead><tr><th scope="col">#</th><th scope="col">Player</th><th scope="col">Score</th><th scope="col">Time</th></tr></thead><tbody id="glbb"></tbody></table>
-<div class="gact"><button id="glbx" class="gbtn go" type="button" autofocus>Close</button></div>
 </dialog>
 <script>
 (function(){
@@ -584,13 +563,14 @@ body{margin:0;background:var(--bg);-webkit-font-smoothing:antialiased}
      arrows are gone. The clue is the map: it lights up for a box or an arrow the way it does on the normal page, with
      its places, its money and the moving dots. No deals are listed.
      Round 1: the player selects a blank box, reads the map, and puts the right name on it (drag a name
-     onto a box, or select the box and click the name). The three money boxes on the left are one group: any of their
-     three names is right on any of the three, and the box then is the one it was named (see tryName).
+     onto a box, or select the box and click the name). The three money boxes on the left are one group, and Hyperscalers
+     and Neoclouds another: any name of a group is right on any box of it, and the box then is the one it was named
+     (see tryName).
      Round 2: each orange arrow shows only its first stretch, out of the box that pays, with its label. One at a time,
      an arrow's money is lit on the map and the player finds where it ends (click that box, or drag the arrow to it).
-     A right answer scores 10 and a wrong one costs 3. The leaderboard service checks scores against the same numbers
+     A right answer scores 10 and a wrong one costs MISS. The leaderboard service checks scores against the same numbers
      (MAX_SCORE and MISS_COST in leaderboard/server.js), so change them together. */
-  var BOXES=Object.keys(BOX), GIVEN='b-gpu', ANY=['b-ins','b-bond','b-eq'], FLOWS=['sr-cust','sr-comp','sr-debt','sr-coup'];
+  var BOXES=Object.keys(BOX), GIVEN='b-gpu', MISS=5, SAME=[['b-ins','b-bond','b-eq'],['b-hyp','b-neo']], FLOWS=['sr-cust','sr-comp','sr-debt','sr-coup'];
   /* who pays whom on each orange arrow: any listed receiver is a right end; the payers are where it starts, so they are not answers */
   var PAY={'sr-cust':[['b-solved'],['b-labs']],'sr-comp':[['b-labs'],['b-hyp','b-neo']],'sr-debt':[['b-hyp','b-neo'],['b-debt']],'sr-coup':[['b-debt'],['b-ins','b-bond','b-eq']]};
   var strip=$('strip'), hud=$('ghud'), tray=$('gtray'), G={on:false}, MID={}, HALF={};
@@ -639,7 +619,7 @@ body{margin:0;background:var(--bg);-webkit-font-smoothing:antialiased}
   }
   function bad(){G.miss++; tally();}
   /* the score is worked out from the two counts, so a miss made while the score is still 0 is paid for later */
-  function tally(){G.score=Math.max(0,10*G.right-3*G.miss); stat();}
+  function tally(){G.score=Math.max(0,10*G.right-MISS*G.miss); stat();}
   /* light the map the way a click on the normal page does: these arrows, their places and totals, and the moving dots */
   function light(arcs,nodes,ses,fan,waves){
     reset(); root.classList.add('focus'); nodes=nodes.slice();
@@ -651,7 +631,7 @@ body{margin:0;background:var(--bg);-webkit-font-smoothing:antialiased}
   }
   /* round 1: select a box to see its map; a blank box does not say which box it is */
   function look(id){
-    var w=G.who[id], b=BOX[w], ses=[];      /* w: the box this one stands for (itself, except among the three money boxes) */
+    var w=G.who[id], b=BOX[w], ses=[];      /* w: the box this one stands for (itself, except within a group of SAME) */
     for(var k in SE) if(k.indexOf('srp-')!==0&&SE[k].indexOf(id)>=0) ses.push(k);      /* the white arrows in and out of it; never an orange one */
     light(b.arcs,w==='b-solved'?Object.keys(INFO):b.places,ses,b.fan||[],{});
     G.sel=id; $(id).classList.add('sel'); $(id).setAttribute('aria-pressed','true');
@@ -665,18 +645,20 @@ body{margin:0;background:var(--bg);-webkit-font-smoothing:antialiased}
   function nameBox(id){
     var g=$(id), q=g.querySelector('.gqm'), n=BOX[G.who[id]].n;
     G.named[id]=true; g.classList.remove('gblank'); if(q) g.removeChild(q); g.setAttribute('aria-label',n);
-    if(G.who[id]!==id) g.querySelector('.sh').textContent=n;      /* a money box that was given another money box's name */
+    if(G.who[id]!==id) g.querySelector('.sh').textContent=n;      /* a box that was given the name of another box of its group */
   }
   function tryName(c,id){
     if(G.pick===c) setPick(null);
     if(G.named[id]) return;
     var k=BOXES.filter(function(b){return BOX[b].n===c.textContent;})[0], s=null;
     if(G.who[id]!==k){
-      if(ANY.indexOf(id)<0||ANY.indexOf(k)<0){bad(); flash(c,'bad'); flash($(id),'gbad'); return;}
-      /* Insurers, Bonds and loans and Equity, vendors all feed the same box, so their order does not matter: the box
-         takes the name it is given, with that name's places and money on the map, and the blank box that stood for that name takes
-         over what this one stood for */
-      s=ANY.filter(function(b){return G.who[b]===k;})[0]; G.who[s]=G.who[id]; G.who[id]=k;
+      var grp=SAME.filter(function(a){return a.indexOf(id)>=0&&a.indexOf(k)>=0;})[0];
+      if(!grp){bad(); flash(c,'bad'); flash($(id),'gbad'); return;}
+      /* The boxes of a group sit in the same place in the flow (Insurers, Bonds and loans and Equity, vendors all feed
+         the debt structures; Hyperscalers and Neoclouds both take their money and buy GPUs), so their order does not
+         matter: the box takes the name it is given, with that name's places and money on the map, and the blank box
+         that stood for that name takes over what this one stood for */
+      s=grp.filter(function(b){return G.who[b]===k;})[0]; G.who[s]=G.who[id]; G.who[id]=k;
     }
     nameBox(id); tray.removeChild(c); good(id);
     if(!G.left){look(id); roundDone(); return;}
@@ -755,15 +737,15 @@ body{margin:0;background:var(--bg);-webkit-font-smoothing:antialiased}
         text=(P?P.n+', you':'You')+' scored '+G.score+' of '+G.max+' in '+mmss(G.t)+', with '+G.miss+(G.miss===1?' miss.':' misses.');
     say('Competition finished',text+(e?' Sending your score to the leaderboard\u2026':''));
     if(e){
-      keep(e);
+      keep(e); hold(e);      /* waiting until the service has it, so leaving for the leaderboard page cannot lose it */
       post(e,function(r){
         if(G!==me) return;      /* the player has already moved on */
         say('Competition finished',text+(r.sent?(r.best?' That is number '+r.rank:' Your best is still '+r.top+', number '+r.rank)+' of '+r.total+' on the leaderboard.':
           r.refused?' The leaderboard did not accept this score.':' The leaderboard could not be reached; your score is saved on this device and will be sent next time.'));
       });
     }
-    var b=el('button','Play again','gnext'), b2=el('button','Leaderboard','gx'); b.type=b2.type='button';
-    b.addEventListener('click',enter); b2.addEventListener('click',openBoard); tray.textContent=''; tray.appendChild(b); tray.appendChild(b2);
+    var b=el('button','Play again','gnext'), b2=el('a','Leaderboard','gx'); b.type='button'; b2.href='leaderboard.html';
+    b.addEventListener('click',enter); tray.textContent=''; tray.appendChild(b); tray.appendChild(b2);
     $('gexit').textContent='Back to the map'; stat();
   }
   /* ---- Player and leaderboard ----
@@ -773,7 +755,7 @@ body{margin:0;background:var(--bg);-webkit-font-smoothing:antialiased}
      browser's own storage (localStorage): it remembers who is playing, holds a score that could not be sent until it
      can be, and stands in for the board when the service cannot be reached. */
   var API='https://leaderboard-production-7c03f1dd.up.railway.app';
-  var P=null, form=$('gform'), lb=$('glb'), MEM={}, HANDLE=/^[A-Za-z0-9_]{1,15}$/, asked=0;
+  var P=null, form=$('gform'), MEM={}, HANDLE=/^[A-Za-z0-9_]{1,15}$/;
   function load(k){try{var s=localStorage.getItem('usasilicon.'+k); if(s) return JSON.parse(s);}catch(e){} return MEM[k]||null;}
   function save(k,v){MEM[k]=v; try{localStorage.setItem('usasilicon.'+k,JSON.stringify(v));}catch(e){}}      /* storage can be blocked; then it lasts until the page is closed */
   function player(){var p=load('player'); return p&&typeof p.n==='string'&&p.n?{n:p.n.slice(0,24),x:typeof p.x==='string'&&HANDLE.test(p.x)?p.x:''}:null;}
@@ -804,10 +786,12 @@ body{margin:0;background:var(--bg);-webkit-font-smoothing:antialiased}
     api('POST',{n:e.n,x:e.x,s:e.s,t:e.t,k:e.k},function(err,j,status){
       var w=load('pending'), refused=!!err&&status>=400&&status<500&&status!==429;
       if(!err||refused){if(w&&w.d===e.d) save('pending',null);}
-      else if(!w||w.d===e.d||pkey(w)!==pkey(e)||better(e,w)) save('pending',e);
+      else hold(e);
       done(err?{sent:false,refused:refused}:{sent:true,best:!!j.best,rank:j.rank,top:j.top,total:j.total});
     });
   }
+  /* keep a game as the one waiting to be sent, unless a better one of the same player is already waiting */
+  function hold(e){var w=load('pending'); if(!w||w.d===e.d||pkey(w)!==pkey(e)||better(e,w)) save('pending',e);}
   function flush(then){var w=load('pending'); if(w&&typeof w.n==='string'&&typeof w.s==='number') post(w,function(){if(then) then();}); else if(then) then();}
   function show(d){if(d.open) return; if(d.showModal) d.showModal(); else d.setAttribute('open','');}
   function hide(d){if(d.close) d.close(); else d.removeAttribute('open');}
@@ -820,33 +804,6 @@ body{margin:0;background:var(--bg);-webkit-font-smoothing:antialiased}
     $('gerr').textContent=msg; $('gname').removeAttribute('aria-invalid'); $('gx').removeAttribute('aria-invalid');
     if(field){field.setAttribute('aria-invalid','true'); field.focus();}
   }
-  function listRows(a,mk){
-    var tb=$('glbb'); tb.textContent='';
-    a.forEach(function(e,i){
-      var tr=el('tr',null,pkey(e)===mk?'me':''), who=el('td',e.n.slice(0,24));
-      if(typeof e.x==='string'&&HANDLE.test(e.x)){var l=el('a','@'+e.x); l.href='https://x.com/'+e.x; l.target='_blank'; l.rel='noopener noreferrer'; who.appendChild(l);}
-      tr.appendChild(el('td',i+1)); tr.appendChild(who); tr.appendChild(el('td',e.s)); tr.appendChild(el('td',mmss(e.t))); tb.appendChild(tr);
-    });
-    $('glbt').hidden=!a.length;
-  }
-  /* The dialog opens at once and fills in when the service answers. If it cannot be reached, the games played on this
-     device are listed instead, and the note says so. */
-  function openBoard(){
-    var me=P||player(), mk=me?pkey(me):'', turn=++asked;
-    listRows([],mk); $('glbn').textContent='Loading\u2026';
-    lb.classList.toggle('rot',turned()); show(lb);
-    flush(function(){api('GET',null,function(err,j){
-      if(turn!==asked||!lb.open) return;
-      var a;
-      if(err||!j||!Array.isArray(j.scores)){
-        a=rows(load('board')).slice(0,50); listRows(a,mk);
-        $('glbn').textContent='The shared leaderboard could not be reached.'+(a.length?' These are the games played on this device.':' Try again in a moment.');
-      } else {
-        a=rows(j.scores); listRows(a,mk);
-        $('glbn').textContent=!a.length?'No scores yet. Finish both rounds to get on the board.':'Each player\u2019s best game.'+(j.total>a.length?' Top '+a.length+' of '+j.total+' players.':'');
-      }
-    });});
-  }
   $('gformf').addEventListener('submit',function(ev){
     ev.preventDefault();
     var n=$('gname').value.replace(/\s+/g,' ').trim().slice(0,24),
@@ -856,10 +813,8 @@ body{margin:0;background:var(--bg);-webkit-font-smoothing:antialiased}
     P={n:n,x:x}; save('player',P); hide(form); enter();
   });
   $('gcancel').addEventListener('click',function(){hide(form);});
-  $('glbx').addEventListener('click',function(){hide(lb);});
-  $('gboard').addEventListener('click',openBoard);
-  /* a click on the dimmed page around a dialog closes it */
-  [form,lb].forEach(function(d){d.addEventListener('click',function(ev){
+  /* a click on the dimmed page around the dialog closes it */
+  [form].forEach(function(d){d.addEventListener('click',function(ev){
     var r=d.getBoundingClientRect();
     if(ev.target===d&&(ev.clientX<r.left||ev.clientX>r.right||ev.clientY<r.top||ev.clientY>r.bottom)) hide(d);
   });});
@@ -873,7 +828,7 @@ body{margin:0;background:var(--bg);-webkit-font-smoothing:antialiased}
       var g=$(id); g.classList.remove('gblank','gt','gbad');
       if(g.hasAttribute('data-al')){g.setAttribute('aria-label',g.getAttribute('data-al')); g.removeAttribute('data-al');}
     });
-    ANY.forEach(function(id){$(id).querySelector('.sh').textContent=BOX[id].n;});
+    SAME.forEach(function(a){a.forEach(function(id){$(id).querySelector('.sh').textContent=BOX[id].n;});});
     FLOWS.forEach(function(f){$(f).classList.remove('gput');});
     root.classList.remove('game','g1','g2');
   }
@@ -951,8 +906,9 @@ body{margin:0;background:var(--bg);-webkit-font-smoothing:antialiased}
   window.addEventListener('pointercancel',function(ev){drop(ev,true);});
   /* a drag in progress must not scroll the page under the finger */
   document.addEventListener('touchmove',function(ev){if((G.drag||G.draw)&&ev.cancelable) ev.preventDefault();},{passive:false});
-  document.addEventListener('keydown',function(ev){if(ev.key==='Escape'&&G.on&&!form.open&&!lb.open) setPick(null);});
+  document.addEventListener('keydown',function(ev){if(ev.key==='Escape'&&G.on&&!form.open) setPick(null);});
   flush();      /* a score that could not be sent last time */
+  if(location.hash==='#play'){history.replaceState(null,'',location.pathname+location.search); openForm();}      /* "Play" on the leaderboard page */
   /* the "Turn your phone" hint shows for 2 seconds, then fades out */
   var turn=$('turn');
   setTimeout(function(){turn.classList.add('off');},2000);
